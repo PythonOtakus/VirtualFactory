@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22318.96835005292 32776.973810595635 81871.58364119782 79324.26636057883" width="1600" height="1550">
+  <defs>
+    <clipPath id="vf-clip"><rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883"/></clipPath>
+  </defs>
+  <g clip-path="url(#vf-clip)">
+    <g transform="translate(0 144878.2139817701) scale(1 -1)">
+      <rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883" fill="#f8fafc"/>
+    </g>
+    <text x="46142.81773896783" y="40889.637627863645" fill="#b45309" font-size="500" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" dominant-baseline="middle">A-2F,Upper Steel Platform,Height≥6.2m</text>
+    <text x="46317.73757625453" y="48455.96858975207" fill="#b45309" font-size="500" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" dominant-baseline="middle">A-1F,Lower Steel Platform,Height≥3.2m</text>
+    <text x="35550.40069381031" y="54218.64858337349" fill="#b45309" font-size="500" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" dominant-baseline="middle">B-1F Steel Platform, Height shall not exceed that of A-1F Steel </text>
+    <text x="23135.982746791084" y="34992.14931906309" fill="#1e293b" font-size="1801.1748401063521" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="600">H-DUCT-EQU$0$H-Ngcl-201-EQU-1-01$0$H-提电气条件</text>
+  </g>
+</svg>

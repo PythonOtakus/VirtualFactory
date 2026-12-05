@@ -1,6 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  PREVIEW_ENV_PRESET_LABELS,
+  resolvePreviewEnv,
+  type PreviewEnvPresetId,
+} from "@/engine/previewEnv";
 import { formatMm } from "@/lib/utils";
 import { useEditorStore } from "@/store/editor-store";
 
@@ -9,12 +14,16 @@ export function PropertyPanel() {
   const selection = useEditorStore((s) => s.selection);
   const mode = useEditorStore((s) => s.mode);
   const setMeta = useEditorStore((s) => s.setMeta);
+  const setPreviewEnv = useEditorStore((s) => s.setPreviewEnv);
+  const applyPreviewEnvPreset = useEditorStore((s) => s.applyPreviewEnvPreset);
   const updateItem = useEditorStore((s) => s.updateItem);
   const updateCamera = useEditorStore((s) => s.updateCamera);
   const renameRoom = useEditorStore((s) => s.renameRoom);
   const setActiveCamera = useEditorStore((s) => s.setActiveCamera);
   const setSelection = useEditorStore((s) => s.setSelection);
   const setMode = useEditorStore((s) => s.setMode);
+
+  const env = resolvePreviewEnv(doc.meta);
 
   const item =
     selection?.type === "item"
@@ -70,6 +79,116 @@ export function PropertyPanel() {
               <option value={100}>100</option>
               <option value={200}>200</option>
             </select>
+          </label>
+        </section>
+
+        <section className="space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            环境
+          </h3>
+          <div className="flex gap-1">
+            {(Object.keys(PREVIEW_ENV_PRESET_LABELS) as PreviewEnvPresetId[]).map(
+              (id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`flex-1 rounded border px-1 py-1.5 text-[11px] leading-tight ${
+                    env.tone === id
+                      ? "border-sky-500 bg-sky-50 text-sky-800"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                  onClick={() => applyPreviewEnvPreset(id)}
+                >
+                  {PREVIEW_ENV_PRESET_LABELS[id]}
+                </button>
+              )
+            )}
+          </div>
+          <label className="block space-y-1">
+            <div className="flex justify-between text-slate-600">
+              <span>曝光</span>
+              <span className="tabular-nums text-slate-400">
+                {env.exposure.toFixed(2)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.6}
+              max={1.8}
+              step={0.02}
+              className="w-full"
+              value={env.exposure}
+              onChange={(e) =>
+                setPreviewEnv({ exposure: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between text-slate-600">
+              <span>环境光</span>
+              <span className="tabular-nums text-slate-400">
+                {env.ambient.toFixed(2)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.05}
+              max={1.2}
+              step={0.02}
+              className="w-full"
+              value={env.ambient}
+              onChange={(e) =>
+                setPreviewEnv({ ambient: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between text-slate-600">
+              <span>阳光</span>
+              <span className="tabular-nums text-slate-400">
+                {env.sun.toFixed(2)}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0.1}
+              max={1.5}
+              step={0.02}
+              className="w-full"
+              value={env.sun}
+              onChange={(e) => setPreviewEnv({ sun: Number(e.target.value) })}
+            />
+          </label>
+          <label className="block space-y-1">
+            <div className="flex justify-between text-slate-600">
+              <span>冷暖</span>
+              <span className="tabular-nums text-slate-400">
+                {env.warmth > 0.05
+                  ? "暖"
+                  : env.warmth < -0.05
+                    ? "冷"
+                    : "中"}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-1}
+              max={1}
+              step={0.05}
+              className="w-full"
+              value={env.warmth}
+              onChange={(e) =>
+                setPreviewEnv({ warmth: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label className="flex items-center justify-between gap-2 text-slate-600">
+            <span>Bloom</span>
+            <input
+              type="checkbox"
+              checked={env.bloom}
+              onChange={(e) => setPreviewEnv({ bloom: e.target.checked })}
+            />
           </label>
         </section>
 

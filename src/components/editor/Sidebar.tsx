@@ -1,14 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CATALOG, CATEGORY_LABELS } from "@/catalog/items";
+import { CATALOG, CATEGORY_LABELS, CATEGORY_ORDER } from "@/catalog/items";
 import type { CatalogCategory } from "@/types/project";
 import { cn } from "@/lib/utils";
 
-const ORDER: CatalogCategory[] = ["openings", "furniture", "lights", "cameras"];
-
 export function Sidebar() {
-  const [category, setCategory] = useState<CatalogCategory>("furniture");
+  const [category, setCategory] = useState<CatalogCategory>("duct");
   const items = useMemo(
     () => CATALOG.filter((c) => c.category === category),
     [category]
@@ -17,15 +15,15 @@ export function Sidebar() {
   return (
     <aside className="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
       <div className="border-b border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800">
-        素材库
+        洁净室素材
       </div>
-      <div className="flex gap-1 border-b border-slate-200 p-2">
-        {ORDER.map((key) => (
+      <div className="flex flex-wrap gap-1 border-b border-slate-200 p-2">
+        {CATEGORY_ORDER.map((key) => (
           <button
             key={key}
             type="button"
             className={cn(
-              "flex-1 rounded px-1 py-1.5 text-xs",
+              "rounded px-2 py-1.5 text-xs",
               category === key
                 ? "bg-sky-600 text-white"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -47,10 +45,19 @@ export function Sidebar() {
             }}
             className="cursor-grab rounded-md border border-slate-200 bg-slate-50 p-2 hover:border-sky-400 active:cursor-grabbing"
           >
-            <div
-              className="mb-2 aspect-square rounded"
-              style={{ background: item.color }}
-            />
+            {item.thumb ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={item.thumb}
+                alt={item.name}
+                className="mb-2 aspect-square w-full rounded object-cover"
+              />
+            ) : (
+              <div
+                className="mb-2 aspect-square rounded"
+                style={{ background: item.color }}
+              />
+            )}
             <div className="truncate text-xs font-medium text-slate-700">
               {item.name}
             </div>

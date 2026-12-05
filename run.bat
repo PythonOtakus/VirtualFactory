@@ -41,9 +41,9 @@ if errorlevel 1 (
   set "START_CMD=pnpm exec next dev --turbopack -p %PORT%"
 )
 
-REM --- open browser after short delay ---
+REM --- open browser after short delay (avoid nested \" which cmd treats as \\) ---
 echo [3/4] Will open %URL% shortly ...
-start "" cmd /c "timeout /t 4 /nobreak >nul & start \"\" \"%URL%\""
+start /b powershell -NoProfile -Command "Start-Sleep -Seconds 4; Start-Process '%URL%'"
 
 REM --- start server (foreground) ---
 echo [4/4] Starting dev server ...

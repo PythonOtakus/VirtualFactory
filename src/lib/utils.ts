@@ -6,7 +6,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatAreaM2(areaMm2: number): string {
-  return `${(areaMm2 / 1_000_000).toFixed(2)} m²`;
+  const m2 = areaMm2 / 1_000_000;
+  const text = m2 >= 10 ? m2.toFixed(1) : m2.toFixed(2);
+  return `${text}m²`;
 }
 
 export function formatMm(value: number): string {

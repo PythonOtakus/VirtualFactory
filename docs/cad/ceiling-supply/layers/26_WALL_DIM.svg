@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22318.96835005292 32776.973810595635 81871.58364119782 79324.26636057883" width="1600" height="1550">
+  <defs>
+    <clipPath id="vf-clip"><rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883"/></clipPath>
+  </defs>
+  <g clip-path="url(#vf-clip)">
+    <g transform="translate(0 144878.2139817701) scale(1 -1)">
+      <rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883" fill="#f8fafc"/>
+      <line x1="44778.12603832426" y1="92102.8803885009" x2="51921.98957564338" y2="92115.1130695859" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="45165.98777135083" y1="63188.68119650826" x2="44565.987771351065" y2="63188.68119650698" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="45165.98777135083" y1="63138.681196635385" x2="44565.987771356886" y2="63138.68119663597" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="44615.98777135223" y1="47515.1130696114" x2="51908.87138007226" y2="47515.11306966402" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="27029.673456555058" y1="38809.72665582344" x2="29605.381954083976" y2="38809.72665582344" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="27029.673456555058" y1="38759.72665582344" x2="29605.381954083976" y2="38759.72665582344" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="59678.856870785996" y1="53713.18080146707" x2="59742.283975263534" y2="53713.18080146707" stroke="#1d4ed8" stroke-width="95.18911963269458" stroke-linecap="round"/>
+    </g>
+    
+    <text x="23135.982746791084" y="34992.14931906309" fill="#1e293b" font-size="1801.1748401063521" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="600">WALL_DIM</text>
+  </g>
+</svg>

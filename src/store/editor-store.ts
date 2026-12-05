@@ -4,9 +4,17 @@ import {
   detectRooms,
   ensureOrthogonalWall,
   findCornerAt,
+  moveWallAlongNormal,
+  pruneOrphanCorners,
   snap,
 } from "@/engine/geometry";
 import { cloneDocument } from "@/engine/serialize";
+import { aimCameraAtNearestWall } from "@/engine/cameraAim";
+import {
+  computeFitView,
+  ZOOM_MAX,
+  ZOOM_MIN,
+} from "@/engine/viewFit";
 import {
   createEmptyDocument,
   type AppMode,
@@ -16,6 +24,12 @@ import {
   type ProjectDocument,
   type ViewMode,
 } from "@/types/project";
+import {
+  PREVIEW_ENV_PRESETS,
+  resolvePreviewEnv,
+  type PreviewEnv,
+  type PreviewEnvPresetId,
+} from "@/engine/previewEnv";
 
 const HISTORY_LIMIT = 50;
 const CORNER_HIT = 150;
@@ -46,6 +60,8 @@ interface EditorState {
   /** 拖拽结束：把当前文档前一帧推入历史 */
   pushHistoryBefore: (before: ProjectDocument) => void;
   replaceDocument: (doc: ProjectDocument, projectId?: string | null) => void;
+  /** 将当前文档适配进 2D 视口 */
+  fitDocumentView: (viewportW?: number, viewportH?: number) => void;
   undo: () => void;
   redo: () => void;
   setTool: (tool: EditorTool) => void;
@@ -55,13 +71,22 @@ interface EditorState {
   setZoom: (zoom: number) => void;
   setPan: (x: number, y: number) => void;
   setMeta: (patch: Partial<ProjectDocument["meta"]>) => void;
+  /** 拖动环境滑条：不写历史 */
+  setPreviewEnv: (patch: Partial<PreviewEnv>) => void;
+  /** 一键预设：写入历史 */
+  applyPreviewEnvPreset: (id: PreviewEnvPresetId) => void;
   setName: (name: string) => void;
   beginDraw: (x: number, y: number) => void;
   updateDrawPreview: (x: number, y: number) => { x: number; y: number } | null;
   finishDraw: (x: number, y: number) => void;
   cancelDraw: () => void;
   moveCorner: (cornerId: string, x: number, y: number) => void;
+  moveWall: (wallId: string, x: number, y: number) => void;
   deleteSelection: () => void;
+  deleteEntity: (
+    type: "wall" | "item" | "camera" | "corner",
+    id: string
+  ) => void;
   placeFromCatalog: (catalogId: string, x: number, y: number) => void;
   updateItem: (id: string, patch: Partial<Item>) => void;
   updateCamera: (id: string, patch: Partial<CameraPoint>) => void;
@@ -76,7 +101,7 @@ function refreshRooms(doc: ProjectDocument, previous: ProjectDocument): void {
 export const useEditorStore = create<EditorState>((set, get) => ({
   doc: createEmptyDocument(),
   projectId: null,
-  tool: "draw",
+  tool: "move",
   mode: "edit",
   viewMode: "2d",
   selection: null,
@@ -127,6 +152,13 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  fitDocumentView: (viewportW = 960, viewportH = 640) => {
+    const { doc } = get();
+    const fit = computeFitView(doc, viewportW, viewportH);
+    if (!fit) return;
+    set({ zoom: fit.zoom, panX: fit.panX, panY: fit.panY });
+  },
+
   undo: () => {
     const { past, doc, future } = get();
     if (!past.length) return;
@@ -151,16 +183,39 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
-  setTool: (tool) => set({ tool, drawStartCornerId: null }),
+  setTool: (tool) => {
+    set({ tool, drawStartCornerId: null });
+    get().applyLive((draft) => {
+      pruneOrphanCorners(draft);
+    });
+  },
   setMode: (mode) => set({ mode }),
   setViewMode: (viewMode) => set({ viewMode }),
   setSelection: (selection) => set({ selection }),
-  setZoom: (zoom) => set({ zoom: Math.min(0.5, Math.max(0.02, zoom)) }),
+  setZoom: (zoom) =>
+    set({ zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)) }),
   setPan: (panX, panY) => set({ panX, panY }),
 
   setMeta: (patch) => {
     get().commit((draft) => {
       draft.meta = { ...draft.meta, ...patch };
+    });
+  },
+
+  setPreviewEnv: (patch) => {
+    get().applyLive((draft) => {
+      const cur = resolvePreviewEnv(draft.meta);
+      draft.meta.previewEnv = {
+        ...cur,
+        ...patch,
+        tone: "custom",
+      };
+    });
+  },
+
+  applyPreviewEnvPreset: (id) => {
+    get().commit((draft) => {
+      draft.meta.previewEnv = { ...PREVIEW_ENV_PRESETS[id] };
     });
   },
 
@@ -244,7 +299,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set({ drawStartCornerId: nextStartId });
   },
 
-  cancelDraw: () => set({ drawStartCornerId: null }),
+  cancelDraw: () => {
+    set({ drawStartCornerId: null });
+    get().applyLive((draft) => {
+      pruneOrphanCorners(draft);
+    });
+  },
 
   moveCorner: (cornerId, x, y) => {
     const { doc } = get();
@@ -256,22 +316,38 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  moveWall: (wallId, x, y) => {
+    const { doc } = get();
+    get().applyLive((draft) => {
+      moveWallAlongNormal(draft, wallId, x, y, doc.meta.gridSize);
+    });
+  },
+
   deleteSelection: () => {
     const { selection } = get();
-    if (!selection) return;
+    if (!selection || selection.type === "room") return;
+    get().deleteEntity(selection.type, selection.id);
+  },
+
+  deleteEntity: (type, id) => {
     get().commit((draft) => {
-      if (selection.type === "wall") {
-        draft.walls = draft.walls.filter((w) => w.id !== selection.id);
-      } else if (selection.type === "item") {
-        draft.items = draft.items.filter((i) => i.id !== selection.id);
-      } else if (selection.type === "camera") {
-        draft.cameras = draft.cameras.filter((c) => c.id !== selection.id);
-        if (draft.activeCameraId === selection.id) {
+      if (type === "wall") {
+        draft.walls = draft.walls.filter((w) => w.id !== id);
+      } else if (type === "item") {
+        draft.items = draft.items.filter((i) => i.id !== id);
+      } else if (type === "camera") {
+        draft.cameras = draft.cameras.filter((c) => c.id !== id);
+        if (draft.activeCameraId === id) {
           draft.activeCameraId = draft.cameras[0]?.id ?? null;
         }
+      } else if (type === "corner") {
+        draft.walls = draft.walls.filter(
+          (w) => w.startId !== id && w.endId !== id
+        );
       }
+      pruneOrphanCorners(draft);
     });
-    set({ selection: null });
+    set({ selection: null, drawStartCornerId: null });
   },
 
   placeFromCatalog: (catalogId, x, y) => {
@@ -290,8 +366,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           y: gy,
           yaw: 0,
           height: 1300,
-          fov: 43,
+          fov: 60,
         };
+        cam.yaw = aimCameraAtNearestWall(draft, cam);
         draft.cameras.push(cam);
         draft.activeCameraId = cam.id;
       });
@@ -304,6 +381,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     }
 
     get().commit((draft) => {
+      const hanging =
+        def.category === "duct" ||
+        def.category === "filter" ||
+        def.category === "lighting" ||
+        def.category === "hang";
+      const elevation = hanging
+        ? Math.max(2400, draft.meta.wallHeight - 400)
+        : 0;
       const item: Item = {
         id: crypto.randomUUID(),
         catalogId: def.id,
@@ -316,6 +401,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         depth: def.depth,
         height: def.height,
         color: def.color,
+        elevation,
       };
       draft.items.push(item);
     });
@@ -339,7 +425,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   renameRoom: (id, name) => {
-    get().commit((draft) => {
+    get().applyLive((draft) => {
       const room = draft.rooms.find((r) => r.id === id);
       if (room) room.name = name;
     });
@@ -351,3 +437,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 }));
+
+if (process.env.NODE_ENV === "development") {
+  (globalThis as unknown as { __vfStore?: typeof useEditorStore }).__vfStore =
+    useEditorStore;
+}

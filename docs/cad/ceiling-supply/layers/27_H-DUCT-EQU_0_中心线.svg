@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22318.96835005292 32776.973810595635 81871.58364119782 79324.26636057883" width="1600" height="1550">
+  <defs>
+    <clipPath id="vf-clip"><rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883"/></clipPath>
+  </defs>
+  <g clip-path="url(#vf-clip)">
+    <g transform="translate(0 144878.2139817701) scale(1 -1)">
+      <rect x="22318.96835005292" y="32776.973810595635" width="81871.58364119782" height="79324.26636057883" fill="#f8fafc"/>
+      <line x1="48457.85700238519" y1="100423.3587221741" x2="50343.85700238519" y2="100423.3587221741" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="50343.85700238519" y1="100423.3587221741" x2="50343.85700238519" y2="100480.95872217408" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="50343.85700238519" y1="100480.95872217408" x2="48457.85700238519" y2="100480.95872217408" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="48457.85700178926" y1="102086.45146837775" x2="50343.85700178926" y2="102086.45146837775" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="50343.85700178926" y1="102086.45146837775" x2="50343.85700178926" y2="102028.85146837778" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+      <line x1="50343.85700178926" y1="102028.85146837778" x2="48457.85700178926" y2="102028.85146837778" stroke="#b45309" stroke-width="95.18911963269458" stroke-linecap="round"/>
+    </g>
+    
+    <text x="23135.982746791084" y="34992.14931906309" fill="#1e293b" font-size="1801.1748401063521" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="600">H-DUCT-EQU$0$中心线</text>
+  </g>
+</svg>

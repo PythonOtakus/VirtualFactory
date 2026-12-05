@@ -56,6 +56,109 @@ export function polygonCentroid(points: { x: number; y: number }[]): {
   return { x: x / points.length, y: y / points.length };
 }
 
+export function pointInPolygon(
+  x: number,
+  y: number,
+  pts: { x: number; y: number }[]
+): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x;
+    const yi = pts[i].y;
+    const xj = pts[j].x;
+    const yj = pts[j].y;
+    const intersect =
+      yi > y !== yj > y &&
+      x < ((xj - xi) * (y - yi)) / (yj - yi + Number.EPSILON) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function distToSegment(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy || 1;
+  let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+
+export function minDistToEdges(
+  x: number,
+  y: number,
+  pts: { x: number; y: number }[]
+): number {
+  let min = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    min = Math.min(min, distToSegment(x, y, a.x, a.y, b.x, b.y));
+  }
+  return min;
+}
+
+/**
+ * 房间标签锚点：多边形内距边界最远的点（近似 visual center），
+ * 避免落在 L 型凹角或贴墙位置。
+ */
+export function visualCenter(
+  pts: { x: number; y: number }[],
+  _clearance = 0
+): { x: number; y: number } {
+  if (pts.length < 3) return polygonCentroid(pts);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const p of pts) {
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x);
+    maxY = Math.max(maxY, p.y);
+  }
+
+  let best = polygonCentroid(pts);
+  let bestScore = pointInPolygon(best.x, best.y, pts)
+    ? minDistToEdges(best.x, best.y, pts)
+    : -1;
+
+  const refine = (
+    cx: number,
+    cy: number,
+    halfW: number,
+    halfH: number,
+    steps: number
+  ) => {
+    for (let iy = 0; iy <= steps; iy++) {
+      for (let ix = 0; ix <= steps; ix++) {
+        const x = cx - halfW + (halfW * 2 * ix) / steps;
+        const y = cy - halfH + (halfH * 2 * iy) / steps;
+        if (!pointInPolygon(x, y, pts)) continue;
+        const d = minDistToEdges(x, y, pts);
+        if (d > bestScore) {
+          bestScore = d;
+          best = { x, y };
+        }
+      }
+    }
+  };
+
+  const w = Math.max(maxX - minX, 1);
+  const h = Math.max(maxY - minY, 1);
+  refine((minX + maxX) / 2, (minY + maxY) / 2, w / 2, h / 2, 28);
+  refine(best.x, best.y, w / 8, h / 8, 12);
+  refine(best.x, best.y, w / 24, h / 24, 8);
+  return best;
+}
+
 type AdjEdge = { to: string; wallId: string };
 
 function buildAdjacency(doc: ProjectDocument): Map<string, AdjEdge[]> {
@@ -182,14 +285,26 @@ export function detectRooms(
     }
   }
 
-  // 去掉最大环（视为建筑外轮廓）若存在多个房间
-  if (rooms.length > 1) {
+  // 去掉最大环（建筑外轮廓）：接近包围盒或明显包住其余房间时才丢
+  if (rooms.length > 1 && corners.size > 0) {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const c of corners.values()) {
+      minX = Math.min(minX, c.x);
+      minY = Math.min(minY, c.y);
+      maxX = Math.max(maxX, c.x);
+      maxY = Math.max(maxY, c.y);
+    }
+    const bboxArea = Math.max(1, maxX - minX) * Math.max(1, maxY - minY);
     rooms.sort((a, b) => a.areaMm2 - b.areaMm2);
     const largest = rooms[rooms.length - 1];
     const rest = rooms.slice(0, -1);
-    // 若最大环面积明显大于其余之和，视为外轮廓丢弃
     const sumRest = rest.reduce((s, r) => s + r.areaMm2, 0);
-    if (largest.areaMm2 > sumRest * 0.9) {
+    const wrapsBbox = largest.areaMm2 > bboxArea * 0.8;
+    const wrapsRest = sumRest > 0 && largest.areaMm2 > sumRest * 2.5;
+    if (wrapsBbox || wrapsRest) {
       return rest.map((r, i) => ({
         ...r,
         name: r.name.startsWith("房间") ? `房间${i + 1}` : r.name,
@@ -212,4 +327,75 @@ export function ensureOrthogonalWall(
   const dy = Math.abs(endY - start.y);
   if (dx >= dy) return { x: endX, y: start.y };
   return { x: start.x, y: endY };
+}
+
+/** 删除未挂接任何墙的角点（避免画布残留蓝点） */
+export function pruneOrphanCorners(doc: ProjectDocument): void {
+  const used = new Set<string>();
+  for (const w of doc.walls) {
+    used.add(w.startId);
+    used.add(w.endId);
+  }
+  doc.corners = doc.corners.filter((c) => used.has(c.id));
+}
+
+/** 判断墙是否水平（进深相同） */
+export function isHorizontalWall(a: Corner, b: Corner): boolean {
+  return Math.abs(a.y - b.y) <= EPS;
+}
+
+export function isVerticalWall(a: Corner, b: Corner): boolean {
+  return Math.abs(a.x - b.x) <= EPS;
+}
+
+/**
+ * 将正交墙沿法线移到指针位置：水平墙改 y，竖直墙改 x。
+ * 两端点为共享角点，邻边随之拉伸并保持连接；随后把与端点相连的边重新正交对齐。
+ */
+export function moveWallAlongNormal(
+  doc: ProjectDocument,
+  wallId: string,
+  worldX: number,
+  worldY: number,
+  grid: number
+): void {
+  const wall = doc.walls.find((w) => w.id === wallId);
+  if (!wall) return;
+  const a = doc.corners.find((c) => c.id === wall.startId);
+  const b = doc.corners.find((c) => c.id === wall.endId);
+  if (!a || !b) return;
+
+  if (isHorizontalWall(a, b)) {
+    const y = snap(worldY, grid);
+    a.y = y;
+    b.y = y;
+  } else if (isVerticalWall(a, b)) {
+    const x = snap(worldX, grid);
+    a.x = x;
+    b.x = x;
+  } else {
+    return;
+  }
+
+  realignIncidentWalls(doc, a.id);
+  realignIncidentWalls(doc, b.id);
+}
+
+/** 以角点为枢，把相连墙拉回正交（邻边自动对齐） */
+function realignIncidentWalls(doc: ProjectDocument, cornerId: string): void {
+  const pivot = doc.corners.find((c) => c.id === cornerId);
+  if (!pivot) return;
+  for (const wall of doc.walls) {
+    if (wall.startId !== cornerId && wall.endId !== cornerId) continue;
+    const otherId = wall.startId === cornerId ? wall.endId : wall.startId;
+    const other = doc.corners.find((c) => c.id === otherId);
+    if (!other) continue;
+    const dx = Math.abs(other.x - pivot.x);
+    const dy = Math.abs(other.y - pivot.y);
+    if (dx >= dy) {
+      other.y = pivot.y;
+    } else {
+      other.x = pivot.x;
+    }
+  }
 }

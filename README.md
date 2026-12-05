@@ -1,22 +1,32 @@
 # VirtualFactory
 
-浏览器端公装户型编辑器：2D 正交画墙 + 占位素材布置 + 浮层 3D 预览 + 相机模式。
+浏览器端**洁净室户型设计**工具：2D 正交画墙 + 洁净室构件拖放 + 浮层 3D（GLB）+ 一键布置机电。
 
-规格见 [`docs/virtual-factory.md`](docs/virtual-factory.md)。
+- 产品规格：[`docs/virtual-factory.md`](docs/virtual-factory.md)
+- 素材 / 一键布置：[`docs/cleanroom-catalog.md`](docs/cleanroom-catalog.md)
+- 场景源：`models/cleanroom.blend`
 
 ## 开发
 
 ```bash
 pnpm install
 pnpm dev
+# 或双击 run.bat
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。
+## 重新导出素材
 
-## 快捷操作
+在 Blender 中打开 `models/cleanroom.blend`（需 MCP 或命令行）：
 
-- 工具栏：移动 / 画墙 / 删除
-- 左栏拖素材到 2D 画布
-- 滚轮缩放；中键或 Alt+拖 平移
-- 双击取消连续画墙
-- 顶栏：保存（IndexedDB）、导出 / 导入 `.vf.json`
+```bash
+# 需设置 BLENDER_PATH，或用已连接的 Blender MCP 执行 scripts/export-cleanroom-catalog.py
+"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b models/cleanroom.blend --python scripts/export-cleanroom-catalog.py
+```
+
+输出到 `public/catalog/<id>/model.glb`。
+
+## 操作提示
+
+- `1`/`2`/`3`：移动 / 画墙 / 删除
+- 顶栏「一键布置」：按房间拓扑生成主管、支管、弯头、HEPA
+- 左栏拖拽洁净室构件到画布

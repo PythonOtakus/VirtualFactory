@@ -1,0 +1,13 @@
+{
+  "id": "wall-panel",
+  "name": "彩钢板",
+  "category": "enclosure",
+  "source": "WALL_CleanRoom_Panel_01",
+  "color": "#F5F5F5",
+  "anchor": "bottom",
+  "width": 1200,
+  "depth": 50,
+  "height": 3000,
+  "glb": "/catalog/wall-panel/model.glb",
+  "thumb": "/catalog/wall-panel/thumb.png"
+}
