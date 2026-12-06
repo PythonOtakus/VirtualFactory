@@ -26,6 +26,10 @@ yarn-error.log*
 # env
 .env*.local
 
+# Python
+__pycache__/
+*.py[cod]
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -33,7 +37,10 @@ next-env.d.ts
 # Blender 自动备份
 *.blend1
 
-# LibreDWG wasm / 打补丁胶水（postinstall 生成）
-public/libredwg/*.wasm
-public/libredwg/libredwg-web.js
-src/vendor/libredwg-web-glue.js
+# UI reference captures（含登录态界面，仅本地使用）
+fixtures/ui-reference/private/
+
+# 真实素材源文件（仅用于本地 Blender 处理，不提交）
+/local-assets/
+
+

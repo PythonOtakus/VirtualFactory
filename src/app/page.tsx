@@ -1,7 +1,7 @@
 "use client";
 
-import { EditorShell } from "@/components/editor/EditorShell";
+import { Workbench } from "@/components/vf/Workbench";
 
 export default function HomePage() {
-  return <EditorShell />;
+  return <Workbench />;
 }

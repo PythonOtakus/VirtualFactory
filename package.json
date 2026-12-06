@@ -6,15 +6,16 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "echo skip",
-    "postinstall": "node scripts/copy-libredwg-wasm.mjs"
+    "typecheck": "tsc --noEmit",
+    "visual:check": "node scripts/visual-check.mjs",
+    "lint": "echo skip"
   },
   "dependencies": {
-    "@mlightcad/libredwg-web": "^0.7.14",
     "@radix-ui/react-slot": "^1.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dexie": "^4.0.11",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.484.0",
     "next": "15.2.4",
     "react": "^19.0.0",
@@ -29,6 +30,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.181.0",
+    "pixelmatch": "^8.0.0",
+    "playwright-core": "^1.65.2",
+    "pngjs": "^7.0.0",
     "sharp": "^0.35.4",
     "tailwindcss": "^4",
     "typescript": "^5"
