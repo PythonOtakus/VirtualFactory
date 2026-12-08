@@ -1,0 +1,2436 @@
+{
+  "schemaVersion": 1,
+  "id": "vf-cleanroom-sample",
+  "name": "ISO 7 洁净室 · 完整机电样板",
+  "kind": "commercial",
+  "createdAt": "2026-12-08T13:54:00.021Z",
+  "updatedAt": "2026-12-08T13:54:00.021Z",
+  "walls": [
+    {
+      "id": "cleanroom-wall-001",
+      "x1": 0,
+      "y1": 0,
+      "x2": 450,
+      "y2": 0,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-002",
+      "x1": 450,
+      "y1": 0,
+      "x2": 700,
+      "y2": 0,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-003",
+      "x1": 0,
+      "y1": 340,
+      "x2": 450,
+      "y2": 340,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-004",
+      "x1": 450,
+      "y1": 340,
+      "x2": 700,
+      "y2": 340,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-005",
+      "x1": 0,
+      "y1": 0,
+      "x2": 0,
+      "y2": 140,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-006",
+      "x1": 0,
+      "y1": 140,
+      "x2": 0,
+      "y2": 260,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-007",
+      "x1": 0,
+      "y1": 260,
+      "x2": 0,
+      "y2": 340,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-008",
+      "x1": 700,
+      "y1": 0,
+      "x2": 700,
+      "y2": 140,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-009",
+      "x1": 700,
+      "y1": 140,
+      "x2": 700,
+      "y2": 260,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-010",
+      "x1": 700,
+      "y1": 260,
+      "x2": 700,
+      "y2": 340,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "light-gray"
+    },
+    {
+      "id": "cleanroom-wall-011",
+      "x1": 0,
+      "y1": 700,
+      "x2": 450,
+      "y2": 700,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-012",
+      "x1": 0,
+      "y1": 340,
+      "x2": 0,
+      "y2": 700,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-013",
+      "x1": 450,
+      "y1": 340,
+      "x2": 450,
+      "y2": 700,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-014",
+      "x1": 450,
+      "y1": 700,
+      "x2": 700,
+      "y2": 700,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-015",
+      "x1": 700,
+      "y1": 340,
+      "x2": 700,
+      "y2": 700,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-016",
+      "x1": 0,
+      "y1": 1080,
+      "x2": 450,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-017",
+      "x1": 450,
+      "y1": 1080,
+      "x2": 700,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-018",
+      "x1": 0,
+      "y1": 700,
+      "x2": 0,
+      "y2": 960,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-019",
+      "x1": 0,
+      "y1": 960,
+      "x2": 0,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-020",
+      "x1": 700,
+      "y1": 700,
+      "x2": 700,
+      "y2": 960,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-021",
+      "x1": 700,
+      "y1": 960,
+      "x2": 700,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-022",
+      "x1": 700,
+      "y1": 260,
+      "x2": 1700,
+      "y2": 260,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-023",
+      "x1": 700,
+      "y1": 960,
+      "x2": 1700,
+      "y2": 960,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-024",
+      "x1": 1700,
+      "y1": 260,
+      "x2": 1700,
+      "y2": 340,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-025",
+      "x1": 1700,
+      "y1": 340,
+      "x2": 1700,
+      "y2": 700,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-026",
+      "x1": 1700,
+      "y1": 700,
+      "x2": 1700,
+      "y2": 960,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-027",
+      "x1": 700,
+      "y1": 140,
+      "x2": 1700,
+      "y2": 140,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-028",
+      "x1": 1700,
+      "y1": 140,
+      "x2": 1700,
+      "y2": 260,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-029",
+      "x1": 1700,
+      "y1": 140,
+      "x2": 1820,
+      "y2": 140,
+      "thickness": 10,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-030",
+      "x1": 1700,
+      "y1": 1080,
+      "x2": 1820,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-031",
+      "x1": 1700,
+      "y1": 960,
+      "x2": 1700,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-032",
+      "x1": 1820,
+      "y1": 140,
+      "x2": 1820,
+      "y2": 260,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-033",
+      "x1": 1820,
+      "y1": 260,
+      "x2": 1820,
+      "y2": 340,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-034",
+      "x1": 1820,
+      "y1": 340,
+      "x2": 1820,
+      "y2": 700,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-035",
+      "x1": 1820,
+      "y1": 700,
+      "x2": 1820,
+      "y2": 960,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-036",
+      "x1": 1820,
+      "y1": 960,
+      "x2": 1820,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 460,
+      "materialId": "white-panel"
+    },
+    {
+      "id": "cleanroom-wall-037",
+      "x1": 700,
+      "y1": 1080,
+      "x2": 1700,
+      "y2": 1080,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-038",
+      "x1": 0,
+      "y1": 1300,
+      "x2": 450,
+      "y2": 1300,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-039",
+      "x1": 450,
+      "y1": 1300,
+      "x2": 700,
+      "y2": 1300,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-040",
+      "x1": 0,
+      "y1": 1080,
+      "x2": 0,
+      "y2": 1300,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    },
+    {
+      "id": "cleanroom-wall-041",
+      "x1": 700,
+      "y1": 1080,
+      "x2": 700,
+      "y2": 1300,
+      "thickness": 20,
+      "height": 120,
+      "materialId": "concrete"
+    }
+  ],
+  "openings": [
+    {
+      "id": "cleanroom-opening-001",
+      "kind": "window",
+      "wallId": "cleanroom-wall-012",
+      "offset": 130,
+      "width": 100,
+      "height": 220,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-002",
+      "kind": "window",
+      "wallId": "cleanroom-wall-013",
+      "offset": 130,
+      "width": 90,
+      "height": 220,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-003",
+      "kind": "window",
+      "wallId": "cleanroom-wall-015",
+      "offset": 130,
+      "width": 190,
+      "height": 243,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-004",
+      "kind": "window",
+      "wallId": "cleanroom-wall-020",
+      "offset": 130,
+      "width": 90,
+      "height": 220,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-005",
+      "kind": "window",
+      "wallId": "cleanroom-wall-020",
+      "offset": 40,
+      "width": 80,
+      "height": 70,
+      "sill": 90,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-006",
+      "kind": "window",
+      "wallId": "cleanroom-wall-017",
+      "offset": 124,
+      "width": 220,
+      "height": 280,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-007",
+      "kind": "window",
+      "wallId": "cleanroom-wall-006",
+      "offset": 60,
+      "width": 100,
+      "height": 220,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-008",
+      "kind": "window",
+      "wallId": "cleanroom-wall-015",
+      "offset": 295,
+      "width": 100,
+      "height": 86,
+      "sill": 100,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-009",
+      "kind": "window",
+      "wallId": "cleanroom-wall-004",
+      "offset": 140,
+      "width": 100,
+      "height": 86,
+      "sill": 100,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "cleanroom-opening-010",
+      "kind": "door",
+      "wallId": "cleanroom-wall-038",
+      "offset": 350,
+      "width": 200,
+      "height": 110,
+      "sill": 0,
+      "hinge": "start",
+      "swing": "in",
+      "frame": false,
+      "mullions": 0,
+      "style": "single"
+    }
+  ],
+  "items": [
+    {
+      "id": "cleanroom-item-001",
+      "catalogId": "imported",
+      "assetId": "cleanroom-03-cleanroom-panel",
+      "name": "机制彩钢夹芯板-1",
+      "x": 10,
+      "y": 720,
+      "rotation": 1.5707963267948966,
+      "width": 120,
+      "depth": 7,
+      "height": 240,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-002",
+      "catalogId": "imported",
+      "assetId": "cleanroom-03-cleanroom-panel",
+      "name": "机制彩钢夹芯板-2",
+      "x": 10,
+      "y": 840,
+      "rotation": 1.5707963267948966,
+      "width": 120,
+      "depth": 7,
+      "height": 240,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-003",
+      "catalogId": "imported",
+      "assetId": "cleanroom-03-cleanroom-panel",
+      "name": "机制彩钢夹芯板-3",
+      "x": 10,
+      "y": 960,
+      "rotation": 1.5707963267948966,
+      "width": 120,
+      "depth": 7,
+      "height": 240,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-004",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "铝型材设备平台-1",
+      "x": 170,
+      "y": 90,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 160,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-005",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "铝型材设备平台-1b",
+      "x": 170,
+      "y": 230,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 160,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-006",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "铝型材设备平台-2",
+      "x": 320,
+      "y": 90,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 160,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-007",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "铝型材设备平台-2b",
+      "x": 320,
+      "y": 230,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 160,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-008",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "洁净室吊顶铝型材收边-1",
+      "x": 760,
+      "y": 310,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 448,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-009",
+      "catalogId": "imported",
+      "assetId": "cleanroom-02-aluminum-frame",
+      "name": "洁净室吊顶铝型材收边-2",
+      "x": 1640,
+      "y": 910,
+      "rotation": 0,
+      "width": 127,
+      "depth": 127,
+      "height": 8.5,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 448,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-010",
+      "catalogId": "imported",
+      "assetId": "cleanroom-17-ahu",
+      "name": "组合式空调机组 AHU-01",
+      "x": 245.5,
+      "y": 159,
+      "rotation": 0,
+      "width": 291,
+      "depth": 198,
+      "height": 229.9,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 170
+    },
+    {
+      "id": "cleanroom-item-011",
+      "catalogId": "imported",
+      "assetId": "cleanroom-17-outdoor-condenser",
+      "name": "风冷冷凝机组（室外机平台）",
+      "x": 350,
+      "y": 1190,
+      "rotation": 0,
+      "width": 265,
+      "depth": 140,
+      "height": 145.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-012",
+      "catalogId": "imported",
+      "assetId": "cleanroom-14-electrical-cabinet",
+      "name": "落地式配电控制柜 AP-01",
+      "x": 620,
+      "y": 300,
+      "rotation": 0,
+      "width": 80,
+      "depth": 43.4,
+      "height": 200,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-013",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "新风防雨百叶（室外）",
+      "x": 12,
+      "y": 80,
+      "rotation": 1.5707963267948966,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-014",
+      "catalogId": "imported",
+      "assetId": "cleanroom-18-flex-straight",
+      "name": "新风软连接",
+      "x": 42,
+      "y": 80,
+      "rotation": 0,
+      "width": 41.2,
+      "depth": 68,
+      "height": 47,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-015",
+      "catalogId": "imported",
+      "assetId": "cleanroom-08-damper",
+      "name": "新风电动调节阀",
+      "x": 70,
+      "y": 80,
+      "rotation": 0,
+      "width": 74.7,
+      "depth": 39.3,
+      "height": 40.4,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-016",
+      "catalogId": "imported",
+      "assetId": "cleanroom-05-reducer-eccentric",
+      "name": "新风偏心变径",
+      "x": 100,
+      "y": 80,
+      "rotation": 0,
+      "width": 68.1,
+      "depth": 80,
+      "height": 50.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-017",
+      "catalogId": "imported",
+      "assetId": "cleanroom-18-flex-straight",
+      "name": "AHU 送风软连接",
+      "x": 412,
+      "y": 180,
+      "rotation": 0,
+      "width": 41.2,
+      "depth": 68,
+      "height": 47,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-018",
+      "catalogId": "imported",
+      "assetId": "cleanroom-08-damper",
+      "name": "送风主管调节阀",
+      "x": 470,
+      "y": 180,
+      "rotation": 0,
+      "width": 74.7,
+      "depth": 39.3,
+      "height": 40.4,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-019",
+      "catalogId": "imported",
+      "assetId": "cleanroom-05-reducer-concentric",
+      "name": "送风主管变径",
+      "x": 665,
+      "y": 180,
+      "rotation": 0,
+      "width": 68.1,
+      "depth": 80.2,
+      "height": 50.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 398,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-020",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风主管-1",
+      "x": 785,
+      "y": 180,
+      "rotation": 0,
+      "width": 260,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-021",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风主管-2",
+      "x": 1046,
+      "y": 180,
+      "rotation": 0,
+      "width": 260,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-022",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风主管-3",
+      "x": 1307,
+      "y": 180,
+      "rotation": 0,
+      "width": 260,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-023",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风主管-4",
+      "x": 1568,
+      "y": 180,
+      "rotation": 0,
+      "width": 260,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-024",
+      "catalogId": "imported",
+      "assetId": "cleanroom-07-saddle-90",
+      "name": "送风支管鞍座-1",
+      "x": 950,
+      "y": 210,
+      "rotation": 1.5707963267948966,
+      "width": 65.5,
+      "depth": 119.2,
+      "height": 73.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-025",
+      "catalogId": "imported",
+      "assetId": "cleanroom-09-elbow-90",
+      "name": "送风支管弯头-1",
+      "x": 950,
+      "y": 245,
+      "rotation": 1.5707963267948966,
+      "width": 86.3,
+      "depth": 87.5,
+      "height": 40,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-026",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-1-1",
+      "x": 950,
+      "y": 373,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-027",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-1-2",
+      "x": 950,
+      "y": 613,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-028",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-1-3",
+      "x": 950,
+      "y": 853,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-029",
+      "catalogId": "imported",
+      "assetId": "cleanroom-07-saddle-90",
+      "name": "送风支管鞍座-2",
+      "x": 1250,
+      "y": 210,
+      "rotation": 1.5707963267948966,
+      "width": 65.5,
+      "depth": 119.2,
+      "height": 73.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-030",
+      "catalogId": "imported",
+      "assetId": "cleanroom-09-elbow-90",
+      "name": "送风支管弯头-2",
+      "x": 1250,
+      "y": 245,
+      "rotation": 1.5707963267948966,
+      "width": 86.3,
+      "depth": 87.5,
+      "height": 40,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-031",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-2-1",
+      "x": 1250,
+      "y": 373,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-032",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-2-2",
+      "x": 1250,
+      "y": 613,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-033",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-2-3",
+      "x": 1250,
+      "y": 853,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-034",
+      "catalogId": "imported",
+      "assetId": "cleanroom-07-saddle-45",
+      "name": "送风支管鞍座-3",
+      "x": 1550,
+      "y": 210,
+      "rotation": 1.5707963267948966,
+      "width": 60.5,
+      "depth": 110,
+      "height": 72,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-035",
+      "catalogId": "imported",
+      "assetId": "cleanroom-09-elbow-90",
+      "name": "送风支管弯头-3",
+      "x": 1550,
+      "y": 245,
+      "rotation": 1.5707963267948966,
+      "width": 86.3,
+      "depth": 87.5,
+      "height": 40,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-036",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-3-1",
+      "x": 1550,
+      "y": 373,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-037",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-3-2",
+      "x": 1550,
+      "y": 613,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-038",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "送风支管-3-3",
+      "x": 1550,
+      "y": 853,
+      "rotation": 1.5707963267948966,
+      "width": 240,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-039",
+      "catalogId": "imported",
+      "assetId": "cleanroom-01-screw-hanger",
+      "name": "送风主管丝杆吊装-1",
+      "x": 900,
+      "y": 180,
+      "rotation": 0,
+      "width": 80,
+      "depth": 12,
+      "height": 143.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 260,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-040",
+      "catalogId": "imported",
+      "assetId": "cleanroom-01-screw-hanger",
+      "name": "送风主管丝杆吊装-2",
+      "x": 1400,
+      "y": 180,
+      "rotation": 0,
+      "width": 80,
+      "depth": 12,
+      "height": 143.2,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 260,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-041",
+      "catalogId": "imported",
+      "assetId": "cleanroom-06-duct-flange",
+      "name": "送风主管法兰-1",
+      "x": 1103,
+      "y": 180,
+      "rotation": 1.5707963267948966,
+      "width": 80,
+      "depth": 8.1,
+      "height": 50,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-042",
+      "catalogId": "imported",
+      "assetId": "cleanroom-06-duct-flange",
+      "name": "送风主管法兰-2",
+      "x": 1500,
+      "y": 180,
+      "rotation": 1.5707963267948966,
+      "width": 80,
+      "depth": 8.1,
+      "height": 50,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 400,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-043",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-01",
+      "x": 950,
+      "y": 330,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-044",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-02",
+      "x": 950,
+      "y": 520,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-045",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-03",
+      "x": 1250,
+      "y": 330,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-046",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-04",
+      "x": 1250,
+      "y": 520,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-047",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-05",
+      "x": 1550,
+      "y": 330,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-048",
+      "catalogId": "imported",
+      "assetId": "cleanroom-10-ffu",
+      "name": "高效送风口 FFU-06",
+      "x": 1550,
+      "y": 520,
+      "rotation": 0,
+      "width": 64,
+      "depth": 69.3,
+      "height": 100.3,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 300,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-049",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-南-1",
+      "x": 850,
+      "y": 943,
+      "rotation": 0,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-050",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-南-2",
+      "x": 1100,
+      "y": 943,
+      "rotation": 0,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-051",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-南-3",
+      "x": 1350,
+      "y": 943,
+      "rotation": 0,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-052",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-南-4",
+      "x": 1600,
+      "y": 943,
+      "rotation": 0,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-053",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-东-1",
+      "x": 1684,
+      "y": 500,
+      "rotation": 1.5707963267948966,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-054",
+      "catalogId": "imported",
+      "assetId": "cleanroom-16-return-grille",
+      "name": "低位回风格栅-东-2",
+      "x": 1684,
+      "y": 800,
+      "rotation": 1.5707963267948966,
+      "width": 81,
+      "depth": 31.5,
+      "height": 81,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 10
+    },
+    {
+      "id": "cleanroom-item-055",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "南回风主管-1",
+      "x": 825,
+      "y": 1020,
+      "rotation": 0,
+      "width": 250,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-056",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "南回风主管-2",
+      "x": 1075,
+      "y": 1020,
+      "rotation": 0,
+      "width": 250,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-057",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "南回风主管-3",
+      "x": 1325,
+      "y": 1020,
+      "rotation": 0,
+      "width": 250,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-058",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "南回风主管-4",
+      "x": 1575,
+      "y": 1020,
+      "rotation": 0,
+      "width": 250,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-059",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "东回风主管-1",
+      "x": 1760,
+      "y": 375,
+      "rotation": 1.5707963267948966,
+      "width": 470,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-060",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "东回风主管-2",
+      "x": 1760,
+      "y": 845,
+      "rotation": 1.5707963267948966,
+      "width": 470,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-061",
+      "catalogId": "imported",
+      "assetId": "cleanroom-08-damper",
+      "name": "回风主管调节阀",
+      "x": 520,
+      "y": 230,
+      "rotation": 0,
+      "width": 74.7,
+      "depth": 39.3,
+      "height": 40.4,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-062",
+      "catalogId": "imported",
+      "assetId": "cleanroom-18-flex-bent",
+      "name": "AHU 回风软连接",
+      "x": 420,
+      "y": 230,
+      "rotation": 0,
+      "width": 41.2,
+      "depth": 77,
+      "height": 47,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-063",
+      "catalogId": "imported",
+      "assetId": "cleanroom-04-rect-duct",
+      "name": "AHU 回风管",
+      "x": 620,
+      "y": 230,
+      "rotation": 0,
+      "width": 160,
+      "depth": 61,
+      "height": 46,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 250,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-064",
+      "catalogId": "imported",
+      "assetId": "cleanroom-12-air-shower",
+      "name": "单人风淋室 AS-01",
+      "x": 634,
+      "y": 470,
+      "rotation": 0,
+      "width": 132,
+      "depth": 132.1,
+      "height": 220,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-065",
+      "catalogId": "imported",
+      "assetId": "cleanroom-13-cargo-shower",
+      "name": "货淋室 CS-01",
+      "x": 574,
+      "y": 980,
+      "rotation": 0,
+      "width": 251.5,
+      "depth": 200,
+      "height": 270,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77"
+    },
+    {
+      "id": "cleanroom-item-066",
+      "catalogId": "imported",
+      "assetId": "cleanroom-11-pass-box",
+      "name": "嵌入式洁净传递窗 PB-01",
+      "x": 700,
+      "y": 740,
+      "rotation": 1.5707963267948966,
+      "width": 90,
+      "depth": 70.4,
+      "height": 70,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 90,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-067",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-sliding-door",
+      "name": "双扇电动平移洁净门 SD-01",
+      "x": 700,
+      "y": 470,
+      "rotation": 1.5707963267948966,
+      "width": 190,
+      "depth": 29.9,
+      "height": 243,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-068",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-sliding-door",
+      "name": "电动平移门-人员入口",
+      "x": 15,
+      "y": 470,
+      "rotation": 1.5707963267948966,
+      "width": 100,
+      "depth": 29.9,
+      "height": 220,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-069",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-sliding-door",
+      "name": "电动平移门-风淋入口",
+      "x": 450,
+      "y": 470,
+      "rotation": 1.5707963267948966,
+      "width": 90,
+      "depth": 29.9,
+      "height": 220,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-070",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-sliding-door",
+      "name": "电动平移门-物料入口",
+      "x": 700,
+      "y": 830,
+      "rotation": 1.5707963267948966,
+      "width": 90,
+      "depth": 29.9,
+      "height": 220,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-071",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-sliding-door",
+      "name": "电动平移门-空调机房",
+      "x": 15,
+      "y": 200,
+      "rotation": 1.5707963267948966,
+      "width": 100,
+      "depth": 29.9,
+      "height": 220,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-072",
+      "catalogId": "imported",
+      "assetId": "cleanroom-15-roller-door",
+      "name": "蓝色电动快速卷帘门 RD-01",
+      "x": 574,
+      "y": 1080,
+      "rotation": 0,
+      "width": 228,
+      "depth": 45,
+      "height": 286,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-073",
+      "catalogId": "imported",
+      "assetId": "cleanroom-19-cleanroom-window",
+      "name": "洁净观察窗-更衣侧",
+      "x": 700,
+      "y": 635,
+      "rotation": 1.5707963267948966,
+      "width": 106,
+      "depth": 12,
+      "height": 86,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    },
+    {
+      "id": "cleanroom-item-074",
+      "catalogId": "imported",
+      "assetId": "cleanroom-19-cleanroom-window",
+      "name": "洁净观察窗-空调机房",
+      "x": 590,
+      "y": 340,
+      "rotation": 0,
+      "width": 106,
+      "depth": 12,
+      "height": 86,
+      "color": "#c9d3dd",
+      "accent": "#5f6b77",
+      "elevation": 100,
+      "overhead": true
+    }
+  ],
+  "rooms": [
+    {
+      "id": "cleanroom-room-001",
+      "name": "风淋前室",
+      "wallIds": [
+        "cleanroom-wall-004",
+        "cleanroom-wall-015",
+        "cleanroom-wall-014",
+        "cleanroom-wall-013"
+      ],
+      "polygon": [
+        {
+          "x": 450,
+          "y": 340
+        },
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 700,
+          "y": 700
+        },
+        {
+          "x": 450,
+          "y": 700
+        }
+      ],
+      "areaMm2": 9000000,
+      "fingerprint": "450,340,450,700,700,700,700,340"
+    },
+    {
+      "id": "cleanroom-room-002",
+      "name": "东回风夹道",
+      "wallIds": [
+        "cleanroom-wall-024",
+        "cleanroom-wall-028",
+        "cleanroom-wall-029",
+        "cleanroom-wall-032",
+        "cleanroom-wall-033",
+        "cleanroom-wall-034",
+        "cleanroom-wall-035",
+        "cleanroom-wall-036",
+        "cleanroom-wall-030",
+        "cleanroom-wall-031",
+        "cleanroom-wall-026",
+        "cleanroom-wall-025"
+      ],
+      "polygon": [
+        {
+          "x": 1700,
+          "y": 340
+        },
+        {
+          "x": 1700,
+          "y": 260
+        },
+        {
+          "x": 1700,
+          "y": 140
+        },
+        {
+          "x": 1820,
+          "y": 140
+        },
+        {
+          "x": 1820,
+          "y": 260
+        },
+        {
+          "x": 1820,
+          "y": 340
+        },
+        {
+          "x": 1820,
+          "y": 700
+        },
+        {
+          "x": 1820,
+          "y": 960
+        },
+        {
+          "x": 1820,
+          "y": 1080
+        },
+        {
+          "x": 1700,
+          "y": 1080
+        },
+        {
+          "x": 1700,
+          "y": 960
+        },
+        {
+          "x": 1700,
+          "y": 700
+        }
+      ],
+      "areaMm2": 11280000,
+      "fingerprint": "1700,1080,1700,960,1700,700,1700,340,1700,260,1700,140,1820,140,1820,260,1820,340,1820,700,1820,960,1820,1080"
+    },
+    {
+      "id": "cleanroom-room-003",
+      "name": "北回风夹道",
+      "wallIds": [
+        "cleanroom-wall-009",
+        "cleanroom-wall-027",
+        "cleanroom-wall-028",
+        "cleanroom-wall-022"
+      ],
+      "polygon": [
+        {
+          "x": 700,
+          "y": 260
+        },
+        {
+          "x": 700,
+          "y": 140
+        },
+        {
+          "x": 1700,
+          "y": 140
+        },
+        {
+          "x": 1700,
+          "y": 260
+        }
+      ],
+      "areaMm2": 12000000,
+      "fingerprint": "1700,140,1700,260,700,260,700,140"
+    },
+    {
+      "id": "cleanroom-room-004",
+      "name": "南回风夹道",
+      "wallIds": [
+        "cleanroom-wall-021",
+        "cleanroom-wall-023",
+        "cleanroom-wall-031",
+        "cleanroom-wall-037"
+      ],
+      "polygon": [
+        {
+          "x": 700,
+          "y": 1080
+        },
+        {
+          "x": 700,
+          "y": 960
+        },
+        {
+          "x": 1700,
+          "y": 960
+        },
+        {
+          "x": 1700,
+          "y": 1080
+        }
+      ],
+      "areaMm2": 12000000,
+      "fingerprint": "1700,1080,1700,960,700,960,700,1080"
+    },
+    {
+      "id": "cleanroom-room-005",
+      "name": "室外机平台",
+      "wallIds": [
+        "cleanroom-wall-016",
+        "cleanroom-wall-017",
+        "cleanroom-wall-041",
+        "cleanroom-wall-039",
+        "cleanroom-wall-038",
+        "cleanroom-wall-040"
+      ],
+      "polygon": [
+        {
+          "x": 0,
+          "y": 1080
+        },
+        {
+          "x": 450,
+          "y": 1080
+        },
+        {
+          "x": 700,
+          "y": 1080
+        },
+        {
+          "x": 700,
+          "y": 1300
+        },
+        {
+          "x": 450,
+          "y": 1300
+        },
+        {
+          "x": 0,
+          "y": 1300
+        }
+      ],
+      "areaMm2": 15400000,
+      "fingerprint": "0,1080,0,1300,450,1300,700,1300,700,1080,450,1080"
+    },
+    {
+      "id": "cleanroom-room-006",
+      "name": "人员更衣",
+      "wallIds": [
+        "cleanroom-wall-003",
+        "cleanroom-wall-013",
+        "cleanroom-wall-011",
+        "cleanroom-wall-012"
+      ],
+      "polygon": [
+        {
+          "x": 0,
+          "y": 340
+        },
+        {
+          "x": 450,
+          "y": 340
+        },
+        {
+          "x": 450,
+          "y": 700
+        },
+        {
+          "x": 0,
+          "y": 700
+        }
+      ],
+      "areaMm2": 16200000,
+      "fingerprint": "0,340,0,700,450,700,450,340"
+    },
+    {
+      "id": "cleanroom-room-007",
+      "name": "空调机房 AHU/MAU",
+      "wallIds": [
+        "cleanroom-wall-001",
+        "cleanroom-wall-002",
+        "cleanroom-wall-008",
+        "cleanroom-wall-009",
+        "cleanroom-wall-010",
+        "cleanroom-wall-004",
+        "cleanroom-wall-003",
+        "cleanroom-wall-007",
+        "cleanroom-wall-006",
+        "cleanroom-wall-005"
+      ],
+      "polygon": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 450,
+          "y": 0
+        },
+        {
+          "x": 700,
+          "y": 0
+        },
+        {
+          "x": 700,
+          "y": 140
+        },
+        {
+          "x": 700,
+          "y": 260
+        },
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 450,
+          "y": 340
+        },
+        {
+          "x": 0,
+          "y": 340
+        },
+        {
+          "x": 0,
+          "y": 260
+        },
+        {
+          "x": 0,
+          "y": 140
+        }
+      ],
+      "areaMm2": 23800000,
+      "fingerprint": "0,0,0,140,0,260,0,340,450,340,700,340,700,260,700,140,700,0,450,0"
+    },
+    {
+      "id": "cleanroom-room-008",
+      "name": "物料气锁 / 货淋",
+      "wallIds": [
+        "cleanroom-wall-011",
+        "cleanroom-wall-014",
+        "cleanroom-wall-020",
+        "cleanroom-wall-021",
+        "cleanroom-wall-017",
+        "cleanroom-wall-016",
+        "cleanroom-wall-019",
+        "cleanroom-wall-018"
+      ],
+      "polygon": [
+        {
+          "x": 0,
+          "y": 700
+        },
+        {
+          "x": 450,
+          "y": 700
+        },
+        {
+          "x": 700,
+          "y": 700
+        },
+        {
+          "x": 700,
+          "y": 960
+        },
+        {
+          "x": 700,
+          "y": 1080
+        },
+        {
+          "x": 450,
+          "y": 1080
+        },
+        {
+          "x": 0,
+          "y": 1080
+        },
+        {
+          "x": 0,
+          "y": 960
+        }
+      ],
+      "areaMm2": 26600000,
+      "fingerprint": "0,1080,0,960,0,700,450,700,700,700,700,960,700,1080,450,1080"
+    },
+    {
+      "id": "cleanroom-room-009",
+      "name": "ISO 7 洁净生产区",
+      "wallIds": [
+        "cleanroom-wall-010",
+        "cleanroom-wall-022",
+        "cleanroom-wall-024",
+        "cleanroom-wall-025",
+        "cleanroom-wall-026",
+        "cleanroom-wall-023",
+        "cleanroom-wall-020",
+        "cleanroom-wall-015"
+      ],
+      "polygon": [
+        {
+          "x": 700,
+          "y": 340
+        },
+        {
+          "x": 700,
+          "y": 260
+        },
+        {
+          "x": 1700,
+          "y": 260
+        },
+        {
+          "x": 1700,
+          "y": 340
+        },
+        {
+          "x": 1700,
+          "y": 700
+        },
+        {
+          "x": 1700,
+          "y": 960
+        },
+        {
+          "x": 700,
+          "y": 960
+        },
+        {
+          "x": 700,
+          "y": 700
+        }
+      ],
+      "areaMm2": 70000000,
+      "fingerprint": "1700,260,1700,340,1700,700,1700,960,700,960,700,700,700,340,700,260"
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cleanroom-camera-overview",
+      "name": "洁净室鸟瞰",
+      "position": {
+        "x": 2100,
+        "y": 900,
+        "z": 1500
+      },
+      "target": {
+        "x": 900,
+        "y": 0,
+        "z": 600
+      },
+      "fov": 50
+    },
+    {
+      "id": "cleanroom-camera-cleanroom",
+      "name": "洁净室人视",
+      "position": {
+        "x": 1500,
+        "y": 170,
+        "z": 820
+      },
+      "target": {
+        "x": 700,
+        "y": 130,
+        "z": 480
+      },
+      "fov": 65
+    },
+    {
+      "id": "cleanroom-camera-service",
+      "name": "送风技术夹层",
+      "position": {
+        "x": 1450,
+        "y": 250,
+        "z": 850
+      },
+      "target": {
+        "x": 1000,
+        "y": 330,
+        "z": 300
+      },
+      "fov": 65
+    },
+    {
+      "id": "cleanroom-camera-ahu",
+      "name": "空调机房",
+      "position": {
+        "x": 650,
+        "y": 300,
+        "z": 320
+      },
+      "target": {
+        "x": 200,
+        "y": 180,
+        "z": 160
+      },
+      "fov": 60
+    },
+    {
+      "id": "cleanroom-camera-return",
+      "name": "回风夹道",
+      "position": {
+        "x": 1780,
+        "y": 220,
+        "z": 950
+      },
+      "target": {
+        "x": 1250,
+        "y": 100,
+        "z": 1000
+      },
+      "fov": 60
+    },
+    {
+      "id": "cleanroom-camera-outdoor",
+      "name": "室外机平台",
+      "position": {
+        "x": 900,
+        "y": 300,
+        "z": 1250
+      },
+      "target": {
+        "x": 350,
+        "y": 80,
+        "z": 1190
+      },
+      "fov": 55
+    }
+  ],
+  "lights": [
+    {
+      "id": "cleanroom-light-001",
+      "kind": "area",
+      "name": "洁净室LED灯带-1-1",
+      "x": 950,
+      "y": 700,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-002",
+      "kind": "area",
+      "name": "洁净室LED灯带-1-2",
+      "x": 1250,
+      "y": 700,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-003",
+      "kind": "area",
+      "name": "洁净室LED灯带-1-3",
+      "x": 1550,
+      "y": 700,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-004",
+      "kind": "area",
+      "name": "洁净室LED灯带-2-1",
+      "x": 950,
+      "y": 850,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-005",
+      "kind": "area",
+      "name": "洁净室LED灯带-2-2",
+      "x": 1250,
+      "y": 850,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-006",
+      "kind": "area",
+      "name": "洁净室LED灯带-2-3",
+      "x": 1550,
+      "y": 850,
+      "height": 330,
+      "intensity": 12,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 120,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "洁净室LED",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-007",
+      "kind": "area",
+      "name": "更衣室LED",
+      "x": 225,
+      "y": 520,
+      "height": 300,
+      "intensity": 8,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 100,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "人员净化",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-008",
+      "kind": "area",
+      "name": "风淋前室LED",
+      "x": 575,
+      "y": 620,
+      "height": 300,
+      "intensity": 8,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 100,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "人员净化",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-009",
+      "kind": "area",
+      "name": "物料气锁LED",
+      "x": 225,
+      "y": 900,
+      "height": 300,
+      "intensity": 8,
+      "color": "#e8f4ff",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 100,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "物料净化",
+      "shadow": false
+    },
+    {
+      "id": "cleanroom-light-010",
+      "kind": "area",
+      "name": "空调机房LED",
+      "x": 350,
+      "y": 170,
+      "height": 350,
+      "intensity": 8,
+      "color": "#fff1dd",
+      "distance": 600,
+      "angle": 60,
+      "penumbra": 0.6,
+      "width": 100,
+      "depth": 15,
+      "rotation": 0,
+      "enabled": true,
+      "group": "空调机房",
+      "shadow": false
+    }
+  ],
+  "finishes": {
+    "wall": "white-panel",
+    "floor": "pvc-floor",
+    "ceiling": "white-panel"
+  },
+  "lighting": {
+    "exposure": 0.82,
+    "ambient": 0.88,
+    "sun": 1.25,
+    "warmth": 0.02,
+    "ibl": 0.8,
+    "environment": "studio",
+    "environmentRotation": 0,
+    "showEnvironmentBackground": false,
+    "backgroundIntensity": 1,
+    "backgroundBlurriness": 0.15
+  },
+  "meta": {
+    "floorHeight": 4600,
+    "wallThickness": 100,
+    "slabThickness": 150,
+    "floorName": "1F 洁净车间",
+    "collisionEnabled": true,
+    "renderQuality": "medium",
+    "costing": {
+      "prices": {
+        "墙面": 320,
+        "地面": 280,
+        "吊顶": 260,
+        "踢脚线": 60,
+        "门": 6000,
+        "窗": 2200,
+        "家具": 12000,
+        "灯具": 1200
+      },
+      "lossRate": 0.05,
+      "taxRate": 0.09
+    }
+  }
+}

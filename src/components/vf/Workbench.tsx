@@ -42,6 +42,7 @@ import {
   saveProject,
 } from "@/lib/vf/storage";
 import { downloadBundle, importAnyProject } from "@/lib/vf/bundle";
+import { ensureCleanroomBuiltInAssets } from "@/lib/vf/cleanroomAssets";
 import {
   getDefaultProjectKind,
   getDefaultProjectName,
@@ -74,6 +75,8 @@ const VILLA_SAMPLE_ID = "vf-villa-1f-realistic";
 const VILLA_SAMPLE_URL = "/samples/villa-sample.vfz";
 const REALISTIC_SAMPLE_ID = "vf-realistic-living-sample";
 const REALISTIC_SAMPLE_URL = "/samples/realistic-living.vfz";
+const CLEANROOM_SAMPLE_ID = "vf-cleanroom-sample";
+const CLEANROOM_SAMPLE_URL = "/samples/cleanroom-sample.vfz";
 
 export function Workbench() {
   const router = useRouter();
@@ -88,7 +91,9 @@ export function Workbench() {
   useEffect(() => {
     let alive = true;
     void cleanupDeprecatedAssets().catch(() => undefined);
-    void Promise.all([listProjects(), listAssets()])
+    void ensureCleanroomBuiltInAssets()
+      .catch(() => false)
+      .then(() => Promise.all([listProjects(), listAssets()]))
       .then(([items, assetItems]) => {
         if (!alive) return;
         setProjects(items);
@@ -293,6 +298,27 @@ export function Workbench() {
     }
   };
 
+  const openCleanroomSample = async () => {
+    try {
+      const existing = projects.find(
+        (project) => project.id === CLEANROOM_SAMPLE_ID
+      );
+      if (existing) {
+        router.push(`/design?id=${existing.id}`);
+        return;
+      }
+      setToast("正在载入洁净室样板…");
+      const response = await fetch(CLEANROOM_SAMPLE_URL);
+      if (!response.ok) throw new Error("洁净室样板文件不可用");
+      const result = await importAnyProject(await response.text());
+      setProjects(await listProjects());
+      setToast(`已载入洁净室样板（${result.assetCount} 个模型）`);
+      router.push(`/design?id=${result.project.id}`);
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "洁净室样板载入失败");
+    }
+  };
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#f5f6f8] text-slate-800">
       <AppChrome active="workbench" onToast={setToast} />
@@ -309,6 +335,7 @@ export function Workbench() {
               onStartDesign={() => void openScene()}
               onOpenSample={() => void openVillaSample()}
               onOpenRealisticSample={() => void openRealisticSample()}
+              onOpenCleanroomSample={() => void openCleanroomSample()}
               onOpenProject={openProject}
               onRemoveProject={(id) => void removeProject(id)}
               onNavigate={navigate}
@@ -321,6 +348,7 @@ export function Workbench() {
               onStartDesign={() => void openScene()}
               onOpenSample={() => void openVillaSample()}
               onOpenRealisticSample={() => void openRealisticSample()}
+              onOpenCleanroomSample={() => void openCleanroomSample()}
               onOpenProject={openProject}
               onRemoveProject={(id) => void removeProject(id)}
               onExportProject={(project) => void exportProject(project)}
@@ -338,6 +366,7 @@ export function Workbench() {
               onNavigate={navigate}
               onOpenSample={() => void openVillaSample()}
               onOpenRealisticSample={() => void openRealisticSample()}
+              onOpenCleanroomSample={() => void openCleanroomSample()}
             />
           ) : nav === "ai" ? (
             <AiDesignPage
@@ -358,6 +387,7 @@ export function Workbench() {
               onNavigate={navigate}
               onOpenSample={() => void openVillaSample()}
               onOpenRealisticSample={() => void openRealisticSample()}
+              onOpenCleanroomSample={() => void openCleanroomSample()}
             />
           ) : nav === "decor" ? (
             <DecorPage
@@ -573,6 +603,7 @@ function HomeContent({
   onStartDesign,
   onOpenSample,
   onOpenRealisticSample,
+  onOpenCleanroomSample,
   onOpenProject,
   onRemoveProject,
   onNavigate,
@@ -584,6 +615,7 @@ function HomeContent({
   onStartDesign: () => void;
   onOpenSample: () => void;
   onOpenRealisticSample: () => void;
+  onOpenCleanroomSample: () => void;
   onOpenProject: (id: string) => void;
   onRemoveProject: (id: string) => void;
   onNavigate: (nav: NavKey) => void;
@@ -603,6 +635,7 @@ function HomeContent({
         onStartDesign={onStartDesign}
         onOpenSample={onOpenSample}
         onOpenRealisticSample={onOpenRealisticSample}
+        onOpenCleanroomSample={onOpenCleanroomSample}
         onOpenProject={onOpenProject}
         onRemoveProject={onRemoveProject}
         onNavigate={onNavigate}
@@ -792,6 +825,7 @@ function RecentProjectsCard({
   onStartDesign,
   onOpenSample,
   onOpenRealisticSample,
+  onOpenCleanroomSample,
   onOpenProject,
   onRemoveProject,
   onNavigate,
@@ -801,6 +835,7 @@ function RecentProjectsCard({
   onStartDesign: () => void;
   onOpenSample: () => void;
   onOpenRealisticSample: () => void;
+  onOpenCleanroomSample: () => void;
   onOpenProject: (id: string) => void;
   onRemoveProject: (id: string) => void;
   onNavigate: (nav: NavKey) => void;
@@ -810,6 +845,13 @@ function RecentProjectsCard({
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-slate-800">最近方案</h2>
         <div className="flex items-center gap-3 text-xs">
+          <button
+            type="button"
+            className="text-[#2f6bff] hover:underline"
+            onClick={onOpenCleanroomSample}
+          >
+            洁净室样板
+          </button>
           <button
             type="button"
             className="text-[#2f6bff] hover:underline"
@@ -861,6 +903,13 @@ function RecentProjectsCard({
               onClick={onStartDesign}
             >
               新建设计
+            </button>
+            <button
+              type="button"
+              className="text-[#2f6bff] hover:underline"
+              onClick={onOpenCleanroomSample}
+            >
+              载入洁净室样板
             </button>
             <button
               type="button"
@@ -971,6 +1020,7 @@ function ProjectsContent({
   onStartDesign,
   onOpenSample,
   onOpenRealisticSample,
+  onOpenCleanroomSample,
   onOpenProject,
   onRemoveProject,
   onExportProject,
@@ -982,6 +1032,7 @@ function ProjectsContent({
   onStartDesign: () => void;
   onOpenSample: () => void;
   onOpenRealisticSample: () => void;
+  onOpenCleanroomSample: () => void;
   onOpenProject: (id: string) => void;
   onRemoveProject: (id: string) => void;
   onExportProject: (project: VfProject) => void;
@@ -1019,6 +1070,9 @@ function ProjectsContent({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={onOpenCleanroomSample}>
+            洁净室样板
+          </Button>
           <Button size="sm" variant="outline" onClick={onOpenRealisticSample}>
             真实样板
           </Button>

@@ -9,6 +9,7 @@ export type VfMaterialId =
   | "dark-stone"
   | "plaster-white"
   | "concrete-floor"
+  | "pvc-floor"
   | "fabric-gray"
   | "metal-brushed"
   | "plastic-white"
@@ -115,6 +116,19 @@ export const MATERIALS: VfMaterialDef[] = [
       color: "/textures/concrete-floor/color.jpg",
       normal: "/textures/concrete-floor/normal.jpg",
       roughness: "/textures/concrete-floor/roughness.jpg",
+    },
+    repeat: [4, 4],
+  },
+  {
+    id: "pvc-floor",
+    name: "PVC 洁净地板",
+    color: "#eef3f4",
+    roughness: 0.62,
+    metalness: 0.02,
+    maps: {
+      color: "/textures/pvc-floor/color.jpg",
+      normal: "/textures/pvc-floor/normal.jpg",
+      roughness: "/textures/pvc-floor/roughness.jpg",
     },
     repeat: [4, 4],
   },

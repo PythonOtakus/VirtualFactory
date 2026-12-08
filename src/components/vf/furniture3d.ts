@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { VfItem } from "@/lib/vf/types";
+import {
+  getDuctReducerSpec,
+  isDuctReducerItem,
+} from "@/lib/vf/ducts";
 
 let linenMap: THREE.Texture | null = null;
 function getLinenMap(): THREE.Texture {
@@ -22,7 +26,109 @@ function makeMaterial(
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
 
+/**
+ * 参数化矩形风管变径。
+ * 局部 X 为风管轴线，Y 为断面高度，Z 为断面宽度。
+ */
+export function createDuctReducerGroup(item: VfItem): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(item.x, 0.015 + (item.elevation ?? 0), item.y);
+  group.rotation.y = item.rotation;
+  group.userData.kind = "furniture";
+  group.userData.itemId = item.id;
+  group.userData.assetId = item.assetId;
+
+  const spec = getDuctReducerSpec(item);
+  const metal = makeMaterial(item.color || "#c9ccd1", 0.32, 0.86);
+  metal.side = THREE.DoubleSide;
+  const edge = makeMaterial(item.accent || "#6c737b", 0.4, 0.78);
+
+  const addBox = (
+    dx: number,
+    dy: number,
+    dz: number,
+    x: number,
+    y: number,
+    z: number,
+    material: THREE.Material
+  ) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(dx, dy, dz), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+
+  const addQuad = (
+    points: Array<[number, number, number]>,
+    material: THREE.Material
+  ) => {
+    const positions = new Float32Array(points.flat());
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+    geometry.setIndex([0, 1, 2, 0, 2, 3]);
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+
+  const x1 = -spec.length / 2;
+  const x2 = spec.length / 2;
+  const inletY = spec.heightShift;
+  const inletZ = spec.widthShift;
+  const outletY = spec.heightShift + spec.offsetHeight;
+  const outletZ = spec.widthShift + spec.offsetWidth;
+  const inH = spec.inletHeight / 2;
+  const inW = spec.inletWidth / 2;
+  const outH = spec.outletHeight / 2;
+  const outW = spec.outletWidth / 2;
+
+  const i00: [number, number, number] = [x1, inletY - inH, inletZ - inW];
+  const i10: [number, number, number] = [x1, inletY - inH, inletZ + inW];
+  const i11: [number, number, number] = [x1, inletY + inH, inletZ + inW];
+  const i01: [number, number, number] = [x1, inletY + inH, inletZ - inW];
+  const o00: [number, number, number] = [x2, outletY - outH, outletZ - outW];
+  const o10: [number, number, number] = [x2, outletY - outH, outletZ + outW];
+  const o11: [number, number, number] = [x2, outletY + outH, outletZ + outW];
+  const o01: [number, number, number] = [x2, outletY + outH, outletZ - outW];
+
+  // 四块梯形侧板；两端保持开口。
+  addQuad([i00, o00, o10, i10], metal); // 底板
+  addQuad([i01, i11, o11, o01], metal); // 顶板
+  addQuad([i00, i01, o01, o00], metal); // 左板
+  addQuad([i10, o10, o11, i11], metal); // 右板
+
+  const addFlange = (
+    x: number,
+    width: number,
+    height: number,
+    centerZ: number,
+    centerY: number
+  ) => {
+    const bar = Math.min(3, Math.max(1.4, Math.min(width, height) * 0.06));
+    const depth = 2.2;
+    addBox(depth, bar, width + bar, x, centerY + height / 2, centerZ, edge);
+    addBox(depth, bar, width + bar, x, centerY - height / 2, centerZ, edge);
+    addBox(depth, height, bar, x, centerY, centerZ + width / 2, edge);
+    addBox(depth, height, bar, x, centerY, centerZ - width / 2, edge);
+  };
+
+  addFlange(x1, spec.inletWidth, spec.inletHeight, inletZ, inletY);
+  addFlange(x2, spec.outletWidth, spec.outletHeight, outletZ, outletY);
+
+  return group;
+}
+
 export function createFurnitureGroup(item: VfItem): THREE.Group {
+  if (isDuctReducerItem(item)) {
+    return createDuctReducerGroup(item);
+  }
+
   const group = new THREE.Group();
   group.position.set(item.x, 0.015 + (item.elevation ?? 0), item.y);
   group.rotation.y = item.rotation;

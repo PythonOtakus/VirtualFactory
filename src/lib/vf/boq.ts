@@ -402,7 +402,7 @@ export function buildBoqPrintHtml(project: VfProject): string {
   </div>
   <div class="sheet">
     <h1>材料与工程量清单</h1>
-    <div class="meta">VirtualFactory · ${escapeHtml(
+    <div class="meta">桃瑶洁净室 · ${escapeHtml(
       project.name || "未命名"
     )} · 楼层 ${escapeHtml(project.meta.floorName)} · ${date}</div>
     <table>

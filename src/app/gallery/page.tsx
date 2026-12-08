@@ -65,7 +65,7 @@ export default function GalleryPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             工作台
           </Link>
-          <span className="text-sm font-semibold">VirtualFactory 组件画廊</span>
+          <span className="text-sm font-semibold">桃瑶洁净室 组件画廊</span>
           <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">
             Phase 0
           </span>

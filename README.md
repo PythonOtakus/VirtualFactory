@@ -1,4 +1,4 @@
-# VirtualFactory
+# 桃瑶洁净室
 
 本地优先的空间设计工具：工作台、2D 户型、3D 场景、材质、渲染、施工图与算量。产品交互对标酷家乐的专业设计工作流；实现为独立净室代码，不使用酷家乐的代码/模型/贴图/字体/图标。
 
@@ -14,19 +14,21 @@
 - GLB-only 布置面板：只显示带缩略图的本地素材，支持搜索、收藏、删除保护和 2D/3D 放置；低配程序化目录与布局候选已从新项目界面下线
 - 真实素材样板：18 个现代 GLB（黑色真皮簇绒双人沙发、单人椅、石面茶几、洞石餐桌、皮餐椅、绿植、电视柜+电视、羊毛地毯、落地灯、双人床、衣柜、餐边柜、床头柜、书架、浴缸、浴室柜、坐便器、中岛台），另有 5 个别墅紧凑变体；7 组新 PBR 材质；首页「真实样板」一键载入 65 m² 客餐厅，18 个现代模型写入本地素材库后可复用
 - 别墅样板：一键载入「云麓别墅 · 一层真实样板」，15 个房间、252 m²、70 段墙、29 个门窗、58 件家具（全部 GLB / 21 个素材）、22 盏灯、5 个相机；墙面/地面使用 PBR 贴图，门/窗/灯具独立贴图，覆盖公共区/私密区/主卧套间/餐厨/书房与走廊
-- 素材放置：2D 放置/选中/拖动/旋转/删除，属性面板可编辑位置、尺寸、朝向、颜色；支持复制、Shift 多选、2D/3D 框选、Ctrl+A 全选、批量拖动/复制/删除、批量对齐、中心/间隙等距、成组/解组、四向线性/矩形阵列、3D 多选整体移动/旋转、碰撞开关和重叠检测
+- 素材放置：2D 放置/选中/拖动/旋转/删除，支持从「布置」素材栏直接拖入 2D 画布（落点吸附网格、沿用碰撞/撤销/自动保存）；属性面板可编辑位置、尺寸、朝向、颜色；支持复制、Shift 多选、2D/3D 框选、Ctrl+A 全选、批量拖动/复制/删除、批量对齐、中心/间隙等距、成组/解组、四向线性/矩形阵列、3D 多选整体移动/旋转、碰撞开关和重叠检测
 - PWA：manifest、原创图标、standalone、主题色和 app-shell Service Worker；生产环境可安装
 - 本地 GLB 素材库：支持一次多选导入 `.glb`、自动生成缩略图、IndexedDB 存储、搜索、收藏、使用中保护，3D 按项目尺寸加载实际模型；工作台启动时自动清理旧 `sample-sofa`、经典沙发/餐桌等弃用素材，样板素材保留缩略图
 - `.vfz` 工程包：项目 JSON + GLB base64 + 缩略图，支持跨浏览器恢复项目和素材
 - 工作台：素材库（导入/搜索/收藏/下载/删除）、软装板与 CSV 清单、方案工程包导出、设置、帮助、诊断信息、本地公告和本地规则 AI 布局
 - 设计器：直墙/弧墙/矩形墙/异形墙、材质刷、平移、显示控制、方案搜索、结构柱/梁/楼梯、DXF 户型导入和多楼层切换
+- 洁净室部件库：19 类 24 个参数化 GLB（丝杆吊装、铝型材、彩钢板、风管直管/变径/法兰/弯头/软接、风阀、FFU、传递窗、风淋/货淋、配电柜、电动门、回风过滤、AHU/MAU、观察窗），含 512×512 透明背景缩略图与毫米尺寸清单；矩形风管变径支持入口/出口断面宽高、长度、水平/垂直偏心和离地高度参数；45°/90° 马蹄口按现场参考照片重制为水平轴向矩形钣金件；金属/白色喷塑/织物/玻璃使用内嵌 PBR 贴图与 UV
+- 洁净室完整机电样板：196 m² 整场，含 ISO 7 洁净生产区、三面回风夹道、AHU/MAU 机房、新风/送风/回风管、6 台 FFU、风淋/货淋/传递窗、电动门/卷帘门、10 盏 LED 和 6 个相机；地面采用浅灰 PVC 洁净地板；工作台「洁净室样板」一键载入，24 个 GLB 全部写入本地素材库
 - 自有品牌界面：工作台/设计页不包含酷家乐、群核、美间等第三方品牌字样
-- 12 组 ambientCG CC0 PBR 贴图材质（墙面/地面/织物/金属/塑料 + 橡木地板/胡桃木/羊毛地毯/粗花呢/燕麦织物/米白亚麻/洞石），墙/地/顶实时切换
+- 12 组 ambientCG CC0 PBR 贴图材质（墙面/地面/织物/金属/塑料 + 橡木地板/胡桃木/羊毛地毯/粗花呢/燕麦织物/米白亚麻/洞石）+ 程序化 PVC 洁净地板，墙/地/顶实时切换
 - Three.js 3D 场景：墙体/地面/门窗洞口、环境光/曝光/冷暖/IBL、工作室 HDR/EXR/程序化环境、HDR 旋转/环境背景/背景强度/背景模糊、日间/黄昏/夜间/阴天预设、Bloom/SMAA/SSAO 后处理、低/中/高质量档位、点光源/射灯/灯带及阴影、单灯开关/灯光组、阴影预算自动降级、吊顶开关、轨道相机、两点透视、正交相机、相机保存/切换/删除、近墙半透明剖切（可关闭）、第一人称漫游、手动剖切、截图、1080p 效果图、全景 PNG、GPU 批量渲染队列（1080p/2K/4K、取消/重试/ZIP）、环绕/相机路径 WebM 视频、3D 点选家具/墙体/门窗/灯光、3D 移动/旋转 gizmo、2D/3D 选中联动
 - 交付：A3 横向平面图 SVG、DXF R12 平面图、每面墙室内立面 SVG、概念剖面 SVG、浏览器打印/保存 PDF、可编辑计价规则（分类单价/损耗率/税率）的清单 CSV/SpreadsheetML `.xls` 和 A4 打印清单
 - UI 参考截图采集（本地私有，已 gitignore）
 
-Blender 离线渲染、native `.xlsx`/直接矢量 PDF、DWG 导入和桌面壳尚未开始。
+Blender 离线效果图渲染、native `.xlsx`/直接矢量 PDF、DWG 导入和桌面壳尚未开始。
 
 当前 Phase 0/1 里程碑已收口：编辑、自动保存、相机、1080p、平面图、清单、交付 ZIP 和视觉回归可用；Phase 2 已推进到 IBL/后处理/灯光/相机/IES，Phase 3 已有浏览器 GPU 批量渲染和 WebM 视频，Phase 4 已有立面/剖面、计价规则、Excel XML 和 DXF，Phase 5 已扩充 GLB 素材库、结构构件、多层切换、DXF 户型导入和本地规则 AI 布局，Phase 6 已开始 PWA/安装基础，Phase 6 仍未完成。
 Phase 2 目前是 Poly Haven CC0 HDR/EXR + 程序化 RoomEnvironment + HDR 旋转/环境背景/背景强度/背景模糊 + 四个光照预设 + Bloom/SMAA/SSAO + 低/中/高质量档位 + 点光源/射灯/灯带及阴影 + 单灯开关/灯光组 + 阴影预算自动降级 + 两点透视/正交相机 + 2048×1024 全景 + IES 配光近似，还没有帧率自适应/级联阴影、全景预览/VR 和完整 IES 光强分布渲染。
@@ -46,7 +48,14 @@ node scripts/generate-villa-sample.mjs   # 重新生成别墅样板 .vf.json + �
 node scripts/validate-villa-sample.mjs   # 校验样板洞口、家具、墙体和房间
 node scripts/realistic-assets/download-polyhaven.mjs   # 下载 CC0 glTF 源到 local-assets
 node scripts/realistic-assets/build-sample.mjs          # 打包真实客餐厅 .vfz
-# Blender 处理见 docs/kujiale/13-realistic-assets.md
+node scripts/cleanroom/prepare_refs.mjs                 # 生成洁净室参考图缩略图
+E:\Blender\blender.exe --background --python scripts/cleanroom/build_assets.py  # 生成洁净室部件 GLB
+node scripts/cleanroom/validate_assets.mjs              # 校验部件库清单、GLB 与缩略图
+node scripts/cleanroom/make_preview.mjs                 # 生成部件库总览 preview.jpg
+node scripts/cleanroom/build_sample.mjs                 # 生成洁净室完整机电样板 .vfz / .vf.json
+node scripts/cleanroom/validate_sample.mjs              # 校验样板房间、门窗、13 类系统与 24 个资产
+node scripts/cleanroom/prepare_material_textures.mjs    # 生成 GLB 内嵌的金属/白漆/织物 PBR 贴图
+# Blender 处理见 docs/kujiale/13-realistic-assets.md、scripts/cleanroom/README.md
 # 或双击 run.bat
 ```
 
@@ -54,6 +63,7 @@ node scripts/realistic-assets/build-sample.mjs          # 打包真实客餐厅 
 - 设计工具：`http://localhost:3000/design?id=<projectId>`
 - 组件画廊：`http://localhost:3000/gallery`
 - 别墅样板：工作台点击「别墅样板」，或导入 `public/samples/villa-sample.vfz`（源 JSON 为同名 `.vf.json`）
+- 洁净室样板：工作台点击「洁净室样板」，或导入 `public/samples/cleanroom-sample.vfz`；设计与校核说明见 `docs/kujiale/14-cleanroom-sample.md`
 
 ## 规划文档
 

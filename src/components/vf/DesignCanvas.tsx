@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type {
+  DragEvent as ReactDragEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   makeId,
   type VfItem,
@@ -26,6 +29,8 @@ export type WallShape = "straight" | "arc" | "rect" | "custom";
 
 const GRID = 20;
 const ARC_SEGMENTS = 12;
+const ZOOM_MIN = 0.1;
+const ZOOM_MAX = 4;
 
 function snap(value: number): number {
   return Math.round(value / GRID) * GRID;
@@ -115,7 +120,7 @@ export function DesignCanvas({
   wallShape,
   zoom,
   pan,
-  panMode,
+  onZoomAt,
   showDimensions,
   showFurniture,
   showLights,
@@ -140,6 +145,7 @@ export function DesignCanvas({
   onMoveItems,
   onAddOpening,
   onAddItem,
+  onDropAsset,
   onAddLight,
   onDuplicate,
   canDuplicate,
@@ -154,7 +160,7 @@ export function DesignCanvas({
   wallShape: WallShape;
   zoom: number;
   pan: { x: number; y: number };
-  panMode: boolean;
+  onZoomAt: (zoom: number, screenX: number, screenY: number) => void;
   showDimensions: boolean;
   showFurniture: boolean;
   showLights: boolean;
@@ -179,6 +185,7 @@ export function DesignCanvas({
   onMoveItems: (positions: Array<{ id: string; x: number; y: number }>) => void;
   onAddOpening: (wallId: string, offset: number, kind: VfOpeningKind) => void;
   onAddItem: (x: number, y: number) => void;
+  onDropAsset: (assetId: string, x: number, y: number) => void;
   onAddLight: (x: number, y: number) => void;
   onDuplicate: () => void;
   canDuplicate: boolean;
@@ -197,6 +204,8 @@ export function DesignCanvas({
   } | null>(null);
   const [polyPoints, setPolyPoints] = useState<Point[]>([]);
   const [polyHover, setPolyHover] = useState<Point | null>(null);
+  const [assetDragOver, setAssetDragOver] = useState(false);
+  const [panning, setPanning] = useState(false);
   const startRef = useRef<{ point: Point; reverse: boolean } | null>(null);
   const panRef = useRef<{ x: number; y: number } | null>(null);
   const polyRef = useRef<Point[]>([]);
@@ -242,6 +251,28 @@ export function DesignCanvas({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const screenX = event.clientX - rect.left;
+      const screenY = event.clientY - rect.top;
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const factor = Math.exp(-event.deltaY * unit * 0.0015);
+      const nextZoom = Math.min(
+        ZOOM_MAX,
+        Math.max(ZOOM_MIN, zoom * factor)
+      );
+      if (Math.abs(nextZoom - zoom) < 0.0001) return;
+      onZoomAt(nextZoom, screenX, screenY);
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", onWheel);
+  }, [zoom, onZoomAt]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -828,6 +859,45 @@ export function DesignCanvas({
     };
   };
 
+  const pointFromClient = (clientX: number, clientY: number): Point | null => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: snap((clientX - rect.left - pan.x) / zoom),
+      y: snap((clientY - rect.top - pan.y) / zoom),
+    };
+  };
+
+  const hasAssetDrag = (e: ReactDragEvent<HTMLDivElement>) =>
+    e.dataTransfer.types.includes("application/x-vf-asset");
+
+  const onAssetDragOver = (e: ReactDragEvent<HTMLDivElement>) => {
+    if (!hasAssetDrag(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    setAssetDragOver(true);
+  };
+
+  const onAssetDragLeave = (e: ReactDragEvent<HTMLDivElement>) => {
+    if (
+      e.relatedTarget instanceof Node &&
+      e.currentTarget.contains(e.relatedTarget)
+    ) {
+      return;
+    }
+    setAssetDragOver(false);
+  };
+
+  const onAssetDrop = (e: ReactDragEvent<HTMLDivElement>) => {
+    const assetId = e.dataTransfer.getData("application/x-vf-asset");
+    setAssetDragOver(false);
+    if (!assetId) return;
+    e.preventDefault();
+    const point = pointFromClient(e.clientX, e.clientY);
+    if (point) onDropAsset(assetId, point.x, point.y);
+  };
+
   const nearestWall = (p: Point, tolerance = 12) =>
     walls
       .map((wall) => {
@@ -927,7 +997,9 @@ export function DesignCanvas({
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const p = pointFromEvent(e);
 
-    if (panMode) {
+    if (e.button === 1) {
+      e.preventDefault();
+      setPanning(true);
       panRef.current = { x: e.clientX, y: e.clientY };
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -1128,6 +1200,7 @@ export function DesignCanvas({
   const finish = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (panRef.current) {
       panRef.current = null;
+      setPanning(false);
       return;
     }
     if (tool === "wall" && wallShape === "custom") {
@@ -1204,13 +1277,22 @@ export function DesignCanvas({
   };
 
   return (
-    <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
+    <div
+      ref={wrapRef}
+      className={`relative h-full w-full overflow-hidden ${
+        assetDragOver ? "ring-2 ring-inset ring-[#4c8dff]" : ""
+      }`}
+      onDragEnter={onAssetDragOver}
+      onDragOver={onAssetDragOver}
+      onDragLeave={onAssetDragLeave}
+      onDrop={onAssetDrop}
+    >
       <canvas
         ref={canvasRef}
         className="block touch-none"
         style={{
-          cursor: panMode
-            ? "grab"
+          cursor: panning
+            ? "grabbing"
             : tool === "select"
               ? "default"
               : "crosshair",
@@ -1218,9 +1300,16 @@ export function DesignCanvas({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finish}
+        onAuxClick={(e) => {
+          if (e.button === 1) e.preventDefault();
+        }}
+        onMouseDown={(e) => {
+          if (e.button === 1) e.preventDefault();
+        }}
         onPointerCancel={() => {
           startRef.current = null;
           panRef.current = null;
+          setPanning(false);
           dragRef.current = null;
           itemDragRef.current = null;
           marqueeRef.current = null;
@@ -1232,6 +1321,11 @@ export function DesignCanvas({
           setMarquee(null);
         }}
       />
+      {assetDragOver && (
+        <div className="pointer-events-none absolute inset-3 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-[#4c8dff]/70 bg-[#2f6bff]/10 text-xs font-medium text-[#9cc4ff]">
+          松开鼠标，将素材放置到画布
+        </div>
+      )}
     </div>
   );
 }

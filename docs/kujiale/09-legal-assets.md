@@ -26,7 +26,7 @@
 | 颜色/字体 | 通用设计体系、可商用字体 | 对方字体文件、品牌色组合的混淆性使用 |
 | 素材 | 自有/可商用 GLB、PBR 贴图 | 酷家乐模型库/材质库/模板 |
 | 文案 | 按功能重写 | 对方独创性文案/帮助内容 |
-| 品牌 | VirtualFactory 自有品牌 | 酷家乐商标、Logo、域名、产品名 |
+| 品牌 | 桃瑶洁净室自有品牌 | 酷家乐商标、Logo、域名、产品名 |
 
 > “像素级”在本文中限定为**布局、间距、字号、组件状态、交互反馈**的高保真；不是复制对方的插画/图标/模型/字体文件。
 
@@ -79,6 +79,7 @@ interface AssetLicense {
 |------|------|------|------|
 | `public/textures/plaster-white` | ambientCG PaintedPlaster017 | CC0 1.0 | 墙面贴图 |
 | `public/textures/concrete-floor` | ambientCG Concrete034 | CC0 1.0 | 地面贴图 |
+| `public/textures/pvc-floor` | 本项目程序化生成 | 原创 | 洁净室 PVC 地面贴图 |
 | `public/textures/fabric-gray` | ambientCG Fabric046 | CC0 1.0 | 织物材质预留 |
 | `public/textures/metal-brushed` | ambientCG Metal032 | CC0 1.0 | 金属材质预留 |
 | `public/textures/plastic-white` | ambientCG Plastic007 | CC0 1.0 | 塑料材质预留 |
@@ -99,7 +100,7 @@ IndexedDB，不上传，也不随 `.vf.json` 分发。
 
 ## 5. 商标与品牌
 
-- 产品名：VirtualFactory（或自有品牌）。
+- 产品名：桃瑶洁净室（或自有品牌）。
 - 不使用“酷家乐”“Kujiale”“Coohom”“群核”等作为产品名、图标、域名、应用名。
 - 不在 UI 中模仿对方 Logo/品牌色组合造成混淆。
 - 比较性宣传需真实、合法，不贬损、不混淆。

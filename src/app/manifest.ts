@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "VirtualFactory 空间设计",
-    short_name: "VirtualFactory",
+    name: "桃瑶洁净室",
+    short_name: "桃瑶洁净室",
     description:
       "本地优先的空间设计工具：户型、3D、材质、渲染、施工图与算量",
     id: "/",

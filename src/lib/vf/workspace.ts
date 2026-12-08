@@ -231,7 +231,7 @@ export const ANNOUNCEMENTS: VfAnnouncement[] = [
     title: "本地优先：数据留在你的浏览器",
     date: "2026-12-01",
     tag: "说明",
-    body: "VirtualFactory 不提供账号、云同步和协作。项目、素材和软装方案都保存在本机浏览器，清理浏览器数据会一并删除，请及时导出工程包。",
+    body: "桃瑶洁净室不提供账号、云同步和协作。项目、素材和软装方案都保存在本机浏览器，清理浏览器数据会一并删除，请及时导出工程包。",
     action: { label: "了解本地存储", nav: "settings" },
   },
 ];

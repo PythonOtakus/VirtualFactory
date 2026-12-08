@@ -3,10 +3,10 @@ import "./globals.css";
 import { PwaRegister } from "@/components/vf/PwaRegister";
 
 export const metadata: Metadata = {
-  title: "VirtualFactory · 空间设计工作台",
+  title: "桃瑶洁净室",
   description:
     "本地优先的空间设计工具：户型、3D、材质、渲染、施工图与算量",
-  applicationName: "VirtualFactory",
+  applicationName: "桃瑶洁净室",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "VirtualFactory",
+    title: "桃瑶洁净室",
   },
 };
 

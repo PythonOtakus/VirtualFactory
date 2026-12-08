@@ -1,17 +1,18 @@
 # PBR textures
 
-These 1K JPG maps are copied from the ASSETMCP library for runtime delivery.
-All source materials come from [ambientCG](https://ambientcg.com/) and are
-released under the [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
-license (no attribution required).
+These runtime JPG maps come from two sources:
+
+- 1K JPG maps copied from the ASSETMCP/ambientCG library (CC0 1.0).
+- Small procedural maps generated inside this repository.
 
 The three realistic materials marked below are also used by the Blender-created
 rug and furniture in `public/assets/realistic/`.
 
-| Runtime folder | ambientCG asset | Maps |
+| Runtime folder | Source | Maps |
 |----------------|-----------------|------|
-| `plaster-white` | PaintedPlaster017 | Color, NormalGL, Roughness |
-| `concrete-floor` | Concrete034 | Color, NormalGL, Roughness |
+| `plaster-white` | ambientCG PaintedPlaster017 | Color, NormalGL, Roughness |
+| `concrete-floor` | ambientCG Concrete034 | Color, NormalGL, Roughness |
+| `pvc-floor` | 本项目 `scripts/generate-pvc-floor-textures.mjs` 生成 | Color, Normal, Roughness |
 | `fabric-gray` | Fabric046 | Color, NormalGL, Roughness |
 | `metal-brushed` | Metal032 | Color, NormalGL, Roughness, Metalness |
 | `plastic-white` | Plastic007 | Color, NormalGL, Roughness |

@@ -9,6 +9,38 @@ export type GlbInspection = {
 };
 
 export const GLB_MAX_BYTES = 20 * 1024 * 1024;
+export const GLB_PARSE_TIMEOUT_MS = 20_000;
+
+const THUMBNAIL_SIZE = 256;
+const THUMBNAIL_IDLE_DISPOSE_MS = 15_000;
+
+/**
+ * One renderer is reused for every thumbnail in a batch. Creating a renderer
+ * per file forces WebGL context creation and shader compilation for each
+ * model, which is what made large multi-file imports stall the main thread.
+ */
+let thumbnailRenderer: THREE.WebGLRenderer | null = null;
+let thumbnailIdleTimer: number | null = null;
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
 
 function clampDimension(value: number): number {
   if (!Number.isFinite(value)) return 1000;
@@ -31,8 +63,64 @@ function disposeObject(object: THREE.Object3D): void {
   });
 }
 
+function releaseThumbnailRenderer(): void {
+  const renderer = thumbnailRenderer;
+  thumbnailRenderer = null;
+  if (thumbnailIdleTimer !== null && typeof window !== "undefined") {
+    window.clearTimeout(thumbnailIdleTimer);
+  }
+  thumbnailIdleTimer = null;
+  if (!renderer) return;
+  try {
+    renderer.dispose();
+    renderer.forceContextLoss();
+  } catch {
+    // The context can already be gone after a GPU reset.
+  }
+}
+
+function scheduleThumbnailRendererRelease(): void {
+  if (typeof window === "undefined") return;
+  if (thumbnailIdleTimer !== null) window.clearTimeout(thumbnailIdleTimer);
+  thumbnailIdleTimer = window.setTimeout(() => {
+    releaseThumbnailRenderer();
+  }, THUMBNAIL_IDLE_DISPOSE_MS);
+}
+
+function getThumbnailRenderer(): THREE.WebGLRenderer | null {
+  if (thumbnailRenderer) {
+    try {
+      if (!thumbnailRenderer.getContext().isContextLost()) {
+        return thumbnailRenderer;
+      }
+    } catch {
+      // Fall through and recreate.
+    }
+    releaseThumbnailRenderer();
+  }
+  try {
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.setClearColor(0x000000, 0);
+    thumbnailRenderer = renderer;
+    return renderer;
+  } catch {
+    thumbnailRenderer = null;
+    return null;
+  }
+}
+
 function renderThumbnail(model: THREE.Object3D): string | null {
-  let renderer: THREE.WebGLRenderer | null = null;
+  const renderer = getThumbnailRenderer();
+  if (!renderer) return null;
   try {
     const size = new THREE.Vector3();
     const box = new THREE.Box3().setFromObject(model);
@@ -63,24 +151,12 @@ function renderThumbnail(model: THREE.Object3D): string | null {
     camera.position.set(2.6, 2.1, 3.3);
     camera.lookAt(0, 0.82, 0);
 
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      preserveDrawingBuffer: true,
-    });
-    renderer.setPixelRatio(1);
-    renderer.setSize(256, 256, false);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
     return renderer.domElement.toDataURL("image/png");
   } catch {
     return null;
   } finally {
-    renderer?.dispose();
-    renderer?.forceContextLoss();
+    scheduleThumbnailRendererRelease();
   }
 }
 
@@ -91,9 +167,17 @@ export async function inspectGlb(file: File): Promise<GlbInspection> {
   if (!file.name.toLowerCase().endsWith(".glb")) {
     throw new Error("目前只支持 .glb 文件");
   }
-  const buffer = await file.arrayBuffer();
+  const buffer = await withTimeout(
+    file.arrayBuffer(),
+    GLB_PARSE_TIMEOUT_MS,
+    "读取文件超时"
+  );
   const loader = new GLTFLoader();
-  const gltf = await loader.parseAsync(buffer, "");
+  const gltf = await withTimeout(
+    loader.parseAsync(buffer, ""),
+    GLB_PARSE_TIMEOUT_MS,
+    "模型解析超时"
+  );
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   if (box.isEmpty()) {
@@ -108,4 +192,9 @@ export async function inspectGlb(file: File): Promise<GlbInspection> {
     heightMm: clampDimension(size.y * 1000),
     thumbnail,
   };
+}
+
+/** Let React paint progress between files instead of a single frozen task. */
+export function yieldToMainThread(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }

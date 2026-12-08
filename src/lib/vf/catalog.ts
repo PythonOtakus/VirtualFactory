@@ -16,6 +16,7 @@ export type VfCatalogId =
   | "stairs"
   | "column"
   | "beam"
+  | "duct-reducer"
   | "screen";
 
 export type VfCatalogVariant = {
@@ -46,6 +47,13 @@ export type VfCatalogDef = {
     holeWidth?: number;
     holeHeight?: number;
     holeOffset?: number;
+    ductLength?: number;
+    ductInletWidth?: number;
+    ductInletHeight?: number;
+    ductOutletWidth?: number;
+    ductOutletHeight?: number;
+    ductOffsetWidth?: number;
+    ductOffsetHeight?: number;
   };
   /** 尺寸/参数变体 */
   variants?: VfCatalogVariant[];
@@ -308,6 +316,25 @@ export const CATALOG: VfCatalogDef[] = [
     height: 40,
     color: "#b9b9b3",
     accent: "#7d7d76",
+  },
+  {
+    id: "duct-reducer",
+    name: "矩形风管变径",
+    category: "structure",
+    width: 65,
+    depth: 80,
+    height: 50,
+    color: "#c9ccd1",
+    accent: "#5f6670",
+    params: {
+      ductLength: 65,
+      ductInletWidth: 80,
+      ductInletHeight: 50,
+      ductOutletWidth: 40,
+      ductOutletHeight: 25,
+      ductOffsetWidth: 0,
+      ductOffsetHeight: 0,
+    },
   },
   {
     id: "screen",

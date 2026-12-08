@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { DragEvent as ReactDragEvent, ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
@@ -18,7 +18,6 @@ import {
   Download,
   Eye,
   FolderOpen,
-  Hand,
   HelpCircle,
   Home,
   Image as ImageIcon,
@@ -28,7 +27,6 @@ import {
   Maximize2,
   Minus,
   MoreHorizontal,
-  MousePointer2,
   Package,
   Paintbrush,
   PenLine,
@@ -104,6 +102,12 @@ import {
   mmToUnits,
   unitsToMm,
 } from "@/lib/vf/units";
+import {
+  ductReducerParams,
+  getDuctReducerSpec,
+  isDuctReducerItem,
+} from "@/lib/vf/ducts";
+import { ensureCleanroomBuiltInAssets } from "@/lib/vf/cleanroomAssets";
 import { parseIes } from "@/lib/vf/ies";
 import {
   loadFavoriteAssetIds,
@@ -283,14 +287,13 @@ function projectFitZoom(project: VfProject | null): number {
 export function DesignShell() {
   const router = useRouter();
   const [project, setProject] = useState<VfProject | null>(null);
-  const [tool, setTool] = useState<VfTool>("wall");
+  const [tool, setTool] = useState<VfTool>("select");
   const [wallTool, setWallTool] = useState<WallTool>("straight");
   const [rail, setRail] = useState<RailKey>("floor");
   const [rightTab, setRightTab] = useState<RightTab>("3d");
   const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [panMode, setPanMode] = useState(false);
   const [showDimensions, setShowDimensions] = useState(true);
   const [showCeiling, setShowCeiling] = useState(true);
   const [showFurniture, setShowFurniture] = useState(true);
@@ -313,6 +316,10 @@ export function DesignShell() {
   const [activeAssetId, setActiveAssetId] = useState<string | null>(null);
   const [assets, setAssets] = useState<VfAsset[]>([]);
   const [assetBusy, setAssetBusy] = useState(false);
+  const [assetProgress, setAssetProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [selectedWallId, setSelectedWallId] = useState<string | null>(null);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [selectedOpeningId, setSelectedOpeningId] = useState<string | null>(
@@ -340,6 +347,7 @@ export function DesignShell() {
   useEffect(() => {
     let alive = true;
     void (async () => {
+      await ensureCleanroomBuiltInAssets().catch(() => false);
       const params = new URLSearchParams(window.location.search);
       const id = params.get("id");
       const found = id ? await getProject(id) : null;
@@ -387,9 +395,12 @@ export function DesignShell() {
 
   useEffect(() => {
     let alive = true;
-    void listAssets().then((list) => {
-      if (alive) setAssets(list);
-    });
+    void ensureCleanroomBuiltInAssets()
+      .catch(() => false)
+      .then(() => listAssets())
+      .then((list) => {
+        if (alive) setAssets(list);
+      });
     return () => {
       alive = false;
     };
@@ -859,13 +870,11 @@ export function DesignShell() {
     setToast("已删除灯光");
   };
 
-  const addItem = (x: number, y: number) => {
+  const placeAssetAt = (assetId: string, x: number, y: number) => {
     if (!project) return;
-    const asset = activeAssetId
-      ? assets.find((entry) => entry.id === activeAssetId)
-      : undefined;
+    const asset = assets.find((entry) => entry.id === assetId);
     if (!asset) {
-      setToast("请先从素材库选择一个带缩略图的 GLB 素材");
+      setToast("素材不存在或已被删除");
       setActiveAssetId(null);
       return;
     }
@@ -892,6 +901,7 @@ export function DesignShell() {
       setToast("该位置与其它家具重叠，已取消放置");
       return;
     }
+    setActiveAssetId(assetId);
     setUndoStack((stack) => [...stack, snapshot(project)]);
     setRedoStack([]);
     setProject((prev) =>
@@ -905,11 +915,23 @@ export function DesignShell() {
     setToast(`已放置${item.name}`);
   };
 
-  const addStructure = (kind: "column" | "beam" | "stairs") => {
+  const addItem = (x: number, y: number) => {
+    if (!activeAssetId) {
+      setToast("请先从素材库选择一个带缩略图的 GLB 素材");
+      setActiveAssetId(null);
+      return;
+    }
+    placeAssetAt(activeAssetId, x, y);
+  };
+
+  const addStructure = (
+    kind: "column" | "beam" | "stairs" | "duct-reducer"
+  ) => {
     if (!project) return;
     const def = getCatalogDef(kind);
     const floorHeight = mmToUnits(project.meta.floorHeight);
     const beamHeight = 40;
+    const isReducer = kind === "duct-reducer";
     const xs = project.walls.flatMap((wall) => [wall.x1, wall.x2]);
     const ys = project.walls.flatMap((wall) => [wall.y1, wall.y2]);
     const x = xs.length > 0 ? (Math.min(...xs) + Math.max(...xs)) / 2 : 100;
@@ -924,20 +946,27 @@ export function DesignShell() {
       width: def.width,
       depth: def.depth,
       height:
-        kind === "beam"
-          ? beamHeight
-          : kind === "column"
-            ? floorHeight
-            : Math.max(200, floorHeight),
+        isReducer
+          ? def.height
+          : kind === "beam"
+            ? beamHeight
+            : kind === "column"
+              ? floorHeight
+              : Math.max(200, floorHeight),
       color: def.color,
       accent: def.accent,
-      params:
-        kind === "stairs"
+      params: isReducer
+        ? { ...(def.params ?? {}) }
+        : kind === "stairs"
           ? { steps: Math.max(8, Math.round(floorHeight / 18)) }
           : undefined,
       elevation:
-        kind === "beam" ? Math.max(0, floorHeight - beamHeight) : undefined,
-      overhead: kind === "beam" ? true : undefined,
+        kind === "beam"
+          ? Math.max(0, floorHeight - beamHeight)
+          : isReducer
+            ? 280
+            : undefined,
+      overhead: kind === "beam" || isReducer ? true : undefined,
     };
     const item = { ...base, ...clampItemPosition(base, project.walls) };
     setUndoStack((stack) => [...stack, snapshot(project)]);
@@ -950,7 +979,11 @@ export function DesignShell() {
     setSelectedOpeningId(null);
     setSelectedLightId(null);
     setTool("select");
-    setToast(`已添加${item.name}，可拖动或旋转`);
+    setToast(
+      isReducer
+        ? "已添加矩形风管变径，可在右侧设置两端开口"
+        : `已添加${item.name}，可拖动或旋转`
+    );
   };
 
   const addLight = (x: number, y: number) => {
@@ -993,11 +1026,13 @@ export function DesignShell() {
   const importAssets = async (files: File[]) => {
     if (files.length === 0) return;
     setAssetBusy(true);
+    setAssetProgress({ done: 0, total: files.length });
     const imported: VfAssetRecord[] = [];
     const failures: string[] = [];
     try {
-      const { inspectGlb } = await import("@/lib/vf/glb");
-      for (const file of files) {
+      const { inspectGlb, yieldToMainThread } = await import("@/lib/vf/glb");
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
         try {
           const inspection = await inspectGlb(file);
           const name =
@@ -1019,8 +1054,9 @@ export function DesignShell() {
             `${file.name}: ${error instanceof Error ? error.message : "解析失败"}`
           );
         }
+        setAssetProgress({ done: index + 1, total: files.length });
+        await yieldToMainThread();
       }
-      setAssets(await listAssets());
       const last = imported[imported.length - 1];
       if (last) {
         setActiveAssetId(last.id);
@@ -1038,8 +1074,17 @@ export function DesignShell() {
       } else {
         setToast(`已导入 ${imported.length} 个 GLB 素材`);
       }
+    } catch (error) {
+      setToast(
+        `导入失败：${error instanceof Error ? error.message : "解析失败"}`
+      );
     } finally {
-      setAssetBusy(false);
+      try {
+        setAssets(await listAssets());
+      } finally {
+        setAssetBusy(false);
+        setAssetProgress(null);
+      }
     }
   };
 
@@ -1762,7 +1807,7 @@ export function DesignShell() {
         setSelectedOpeningId(null);
         setSelectedLightId(null);
         setBrushMaterialId(null);
-        setPanMode(false);
+        setTool("select");
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -1996,7 +2041,7 @@ export function DesignShell() {
       zip.file(
         "README.txt",
         [
-          "VirtualFactory 交付包",
+          "桃瑶洁净室 交付包",
           `项目：${project.name}`,
           `楼层：${project.meta.floorName}`,
           `房间：${project.rooms.length}`,
@@ -2181,7 +2226,6 @@ export function DesignShell() {
   const setWallToolSafe = (next: WallTool) => {
     setWallTool(next);
     setTool("wall");
-    setPanMode(false);
     setSelectedWallId(null);
     setSelectedItemId(null);
     setSelectedOpeningId(null);
@@ -2205,7 +2249,6 @@ export function DesignShell() {
     const materialId = wall.materialId ?? project.finishes.wall;
     setBrushMaterialId(materialId);
     setTool("select");
-    setPanMode(false);
     const material =
       MATERIALS.find((entry) => entry.id === materialId)?.name ?? materialId;
     setToast(`材质刷已启用：${material}，点击墙体应用`);
@@ -2296,6 +2339,7 @@ export function DesignShell() {
           activeAssetId={activeAssetId}
           assets={assets}
           assetBusy={assetBusy}
+          assetProgress={assetProgress}
           usedAssetIds={usedAssetIds}
           onPickWallTool={setWallToolSafe}
           onPickOpeningTool={(kind) => {
@@ -2314,11 +2358,6 @@ export function DesignShell() {
             setSelectedLightId(null);
           }}
           onAddStructure={addStructure}
-          panMode={panMode}
-          onTogglePan={() => {
-            setPanMode((value) => !value);
-            setTool("select");
-          }}
           onImportFloor={() => floorFileRef.current?.click()}
           onPickAsset={(id) => {
             setActiveAssetId(id);
@@ -2329,7 +2368,6 @@ export function DesignShell() {
           }}
           onImportAssets={(files) => void importAssets(files)}
           onRemoveAsset={(id) => void removeAsset(id)}
-          onSelectTool={() => setTool("select")}
           onToast={setToast}
         />
 
@@ -2346,7 +2384,17 @@ export function DesignShell() {
                 wallShape={wallTool}
                 zoom={zoom}
                 pan={pan}
-                panMode={panMode}
+                onZoomAt={(nextZoom, screenX, screenY) => {
+                  setZoom(nextZoom);
+                  setPan((previous) => ({
+                    x:
+                      screenX -
+                      ((screenX - previous.x) * nextZoom) / zoom,
+                    y:
+                      screenY -
+                      ((screenY - previous.y) * nextZoom) / zoom,
+                  }));
+                }}
                 showDimensions={showDimensions}
                 showFurniture={showFurniture}
                 showLights={showLights}
@@ -2376,6 +2424,7 @@ export function DesignShell() {
                 onMoveItems={moveItems}
                 onAddOpening={addOpening}
                 onAddItem={addItem}
+                onDropAsset={placeAssetAt}
                 onAddLight={addLight}
                 onDuplicate={duplicateSelectedItem}
                 canDuplicate={selectedItemIds.length > 0}
@@ -2745,10 +2794,10 @@ function DesignTopBar({
       </button>
       <div className="flex items-center gap-1.5">
         <span className="flex h-5 w-5 items-center justify-center rounded bg-gradient-to-br from-[#6ea8ff] to-[#2f6bff] text-[10px] font-bold text-white">
-          V
+          桃
         </span>
         <span className="text-[11px] font-medium text-slate-300">
-          VirtualFactory
+          桃瑶洁净室
         </span>
         <span className="text-[11px] text-slate-500">
           {PROJECT_KIND_LABEL[project.kind]}
@@ -2927,6 +2976,7 @@ function DesignLeftPanel({
   activeAssetId,
   assets,
   assetBusy,
+  assetProgress,
   usedAssetIds,
   onPickWallTool,
   onPickOpeningTool,
@@ -2935,10 +2985,7 @@ function DesignLeftPanel({
   onImportAssets,
   onRemoveAsset,
   onAddStructure,
-  panMode,
-  onTogglePan,
   onImportFloor,
-  onSelectTool,
   onToast,
 }: {
   activeRail: RailKey;
@@ -2949,6 +2996,7 @@ function DesignLeftPanel({
   activeAssetId: string | null;
   assets: VfAsset[];
   assetBusy: boolean;
+  assetProgress: { done: number; total: number } | null;
   usedAssetIds: Set<string>;
   onPickWallTool: (key: WallTool) => void;
   onPickOpeningTool: (kind: VfOpeningKind) => void;
@@ -2956,11 +3004,10 @@ function DesignLeftPanel({
   onPickAsset: (id: string) => void;
   onImportAssets: (files: File[]) => void;
   onRemoveAsset: (id: string) => void;
-  onAddStructure: (kind: "column" | "beam" | "stairs") => void;
-  panMode: boolean;
-  onTogglePan: () => void;
+  onAddStructure: (
+    kind: "column" | "beam" | "stairs" | "duct-reducer"
+  ) => void;
   onImportFloor: () => void;
-  onSelectTool: () => void;
   onToast: (text: string) => void;
 }) {
   if (activeRail === "furnish") {
@@ -2969,6 +3016,7 @@ function DesignLeftPanel({
         activeAssetId={activeAssetId}
         assets={assets}
         busy={assetBusy}
+        progress={assetProgress}
         usedAssetIds={usedAssetIds}
         onPickAsset={onPickAsset}
         onImportAssets={onImportAssets}
@@ -3118,38 +3166,18 @@ function DesignLeftPanel({
           })}
         </div>
 
-        <SectionTitle>快捷操作</SectionTitle>
-        <div className="space-y-1">
-          {[
-            {
-              label: "选择",
-              icon: MousePointer2,
-              action: onSelectTool,
-              active: tool === "select" && !panMode,
-            },
-            {
-              label: "平移",
-              icon: Hand,
-              action: onTogglePan,
-              active: panMode,
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                className={cn(
-                  "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[11px] text-slate-400 hover:bg-white/5 hover:text-slate-200",
-                  item.active && "bg-[#1b2b42] text-[#cfe0ff]"
-                )}
-                onClick={item.action}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
+        <SectionTitle>洁净室构件</SectionTitle>
+        <button
+          type="button"
+          className="flex h-[72px] w-full flex-col items-center justify-center gap-1.5 rounded border border-white/10 bg-[#1b232e] text-[11px] text-slate-400 transition hover:border-white/20 hover:bg-[#202a36]"
+          title="添加参数化矩形风管变径；两端开口尺寸在右侧属性中设置"
+          onClick={() => onAddStructure("duct-reducer")}
+        >
+          <Boxes className="h-6 w-6" />
+          风管变径
+        </button>
+        <div className="mt-1 px-1 text-[10px] leading-4 text-slate-500">
+          入口/出口宽高、长度和偏心可在右侧属性面板修改。
         </div>
       </div>
     </aside>
@@ -3160,6 +3188,7 @@ function FurniturePanel({
   activeAssetId,
   assets,
   busy,
+  progress,
   usedAssetIds,
   onPickAsset,
   onImportAssets,
@@ -3168,6 +3197,7 @@ function FurniturePanel({
   activeAssetId: string | null;
   assets: VfAsset[];
   busy: boolean;
+  progress: { done: number; total: number } | null;
   usedAssetIds: Set<string>;
   onPickAsset: (id: string) => void;
   onImportAssets: (files: File[]) => void;
@@ -3177,6 +3207,15 @@ function FurniturePanel({
   const fileRef = useRef<HTMLInputElement>(null);
   const [assetFavorites, setAssetFavorites] = useState<string[]>([]);
   const thumbAssets = assets.filter((asset) => Boolean(asset.thumbnail));
+
+  const startAssetDrag = (
+    event: ReactDragEvent<HTMLElement>,
+    assetId: string
+  ) => {
+    event.dataTransfer.effectAllowed = "copy";
+    event.dataTransfer.setData("application/x-vf-asset", assetId);
+    event.dataTransfer.setData("text/plain", `vf-asset:${assetId}`);
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -3220,7 +3259,11 @@ function FurniturePanel({
           ) : (
             <Upload className="h-3 w-3" />
           )}
-          导入 GLB
+          {busy
+            ? progress
+              ? `正在导入 ${progress.done}/${progress.total}`
+              : "正在导入…"
+            : "导入 GLB"}
         </button>
         <input
           ref={fileRef}
@@ -3256,8 +3299,11 @@ function FurniturePanel({
               <button
                 key={asset.id}
                 type="button"
+                draggable
                 className="flex h-6 items-center gap-1 rounded border border-amber-300/20 bg-amber-400/5 px-1.5 text-[9px] text-amber-200/80 hover:border-amber-300/40"
                 onClick={() => onPickAsset(asset.id)}
+                onDragStart={(event) => startAssetDrag(event, asset.id)}
+                title="拖到画布放置"
               >
                 <Star className="h-2.5 w-2.5 fill-current" />
                 <span className="max-w-[96px] truncate">{asset.name}</span>
@@ -3289,6 +3335,7 @@ function FurniturePanel({
                   key={asset.id}
                   role="button"
                   tabIndex={0}
+                  draggable
                   className={cn(
                     "relative flex h-[112px] cursor-pointer flex-col overflow-hidden rounded border p-1.5 text-left transition",
                     active
@@ -3296,6 +3343,8 @@ function FurniturePanel({
                       : "border-white/10 bg-[#1b232e] hover:border-white/20 hover:bg-[#202a36]"
                   )}
                   onClick={() => onPickAsset(asset.id)}
+                  onDragStart={(event) => startAssetDrag(event, asset.id)}
+                  title="点击选中，或拖到画布放置"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
@@ -3365,7 +3414,7 @@ function FurniturePanel({
         )}
 
         <div className="mt-3 rounded border border-white/10 bg-[#111a24] p-2 text-[10px] leading-5 text-slate-500">
-          只显示带缩略图的本地 GLB 素材。导入后自动生成缩略图并按包围盒估算尺寸，放置后可在属性面板调整。
+          只显示带缩略图的本地 GLB 素材。点击选中后在画布放置，或直接拖入画布。导入后自动生成缩略图并按包围盒估算尺寸，放置后可在属性面板调整。
         </div>
       </div>
     </aside>
@@ -3689,9 +3738,6 @@ function DesignRightPanel({
 
   return (
     <RightPanelFrame activeTab={rightTab} onTab={onRightTab}>
-      {viewMode === "3d" && rightTab === "3d" && (
-        <div className="h-[188px] shrink-0" />
-      )}
       <aside className="flex w-[240px] shrink-0 flex-col border-l border-white/5 bg-[#141920]">
         <div className="flex-1 overflow-auto p-3">
         <div className="flex items-center justify-between">
@@ -5376,6 +5422,33 @@ function ItemInspectorPanel({
     item.catalogId === "sideboard";
   const stairLike = item.catalogId === "stairs";
   const screenLike = item.catalogId === "screen";
+  const ductReducerLike = isDuctReducerItem(item);
+  const ductSpec = ductReducerLike ? getDuctReducerSpec(item) : null;
+  const commitDuctParam = (
+    key:
+      | "ductLength"
+      | "ductInletWidth"
+      | "ductInletHeight"
+      | "ductOutletWidth"
+      | "ductOutletHeight"
+      | "ductOffsetWidth"
+      | "ductOffsetHeight",
+    valueMm: number
+  ) => {
+    if (!ductSpec) return false;
+    const base = {
+      ...item.params,
+      ...ductReducerParams(ductSpec),
+    };
+    const nextParams = { ...base, [key]: mmToUnits(valueMm) };
+    const nextSpec = getDuctReducerSpec({ ...item, params: nextParams });
+    return onUpdate({
+      params: nextParams,
+      width: nextSpec.width,
+      depth: nextSpec.depth,
+      height: nextSpec.height,
+    });
+  };
   const defaultDrawers =
     item.catalogId === "tv-cabinet" || item.catalogId === "sideboard"
       ? 1
@@ -5451,32 +5524,106 @@ function ItemInspectorPanel({
           />
         </InspectorSection>
 
-        <InspectorSection title="尺寸">
-          <DimensionField
-            label="宽度"
-            value={unitsToMm(item.width)}
-            min={100}
-            max={6000}
-            onFocus={onBeginEdit}
-            onCommit={(value) => onUpdate({ width: mmToUnits(value) })}
-          />
-          <DimensionField
-            label="深度"
-            value={unitsToMm(item.depth)}
-            min={100}
-            max={6000}
-            onFocus={onBeginEdit}
-            onCommit={(value) => onUpdate({ depth: mmToUnits(value) })}
-          />
-          <DimensionField
-            label="高度"
-            value={unitsToMm(item.height)}
-            min={50}
-            max={3000}
-            onFocus={onBeginEdit}
-            onCommit={(value) => onUpdate({ height: mmToUnits(value) })}
-          />
-        </InspectorSection>
+        {!ductReducerLike && (
+          <InspectorSection title="尺寸">
+            <DimensionField
+              label="宽度"
+              value={unitsToMm(item.width)}
+              min={100}
+              max={6000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => onUpdate({ width: mmToUnits(value) })}
+            />
+            <DimensionField
+              label="深度"
+              value={unitsToMm(item.depth)}
+              min={100}
+              max={6000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => onUpdate({ depth: mmToUnits(value) })}
+            />
+            <DimensionField
+              label="高度"
+              value={unitsToMm(item.height)}
+              min={50}
+              max={3000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => onUpdate({ height: mmToUnits(value) })}
+            />
+          </InspectorSection>
+        )}
+
+        {ductReducerLike && ductSpec && (
+          <InspectorSection title="风管变径参数">
+            <DimensionField
+              label="入口宽"
+              value={unitsToMm(ductSpec.inletWidth)}
+              min={100}
+              max={6000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductInletWidth", value)}
+            />
+            <DimensionField
+              label="入口高"
+              value={unitsToMm(ductSpec.inletHeight)}
+              min={50}
+              max={3000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductInletHeight", value)}
+            />
+            <DimensionField
+              label="出口宽"
+              value={unitsToMm(ductSpec.outletWidth)}
+              min={50}
+              max={6000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductOutletWidth", value)}
+            />
+            <DimensionField
+              label="出口高"
+              value={unitsToMm(ductSpec.outletHeight)}
+              min={50}
+              max={3000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductOutletHeight", value)}
+            />
+            <DimensionField
+              label="变径长度"
+              value={unitsToMm(ductSpec.length)}
+              min={100}
+              max={6000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductLength", value)}
+            />
+            <DimensionField
+              label="出口水平偏移"
+              value={unitsToMm(ductSpec.offsetWidth)}
+              min={-3000}
+              max={3000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductOffsetWidth", value)}
+            />
+            <DimensionField
+              label="出口垂直偏移"
+              value={unitsToMm(ductSpec.offsetHeight)}
+              min={-3000}
+              max={3000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => commitDuctParam("ductOffsetHeight", value)}
+            />
+            <DimensionField
+              label="离地高度"
+              value={unitsToMm(item.elevation ?? 0)}
+              min={0}
+              max={10000}
+              onFocus={onBeginEdit}
+              onCommit={(value) => onUpdate({ elevation: mmToUnits(value) })}
+            />
+            <div className="text-[9px] leading-4 text-slate-600">
+              入口/出口宽为断面宽度（平面方向），高为断面高度（竖直方向）；长度沿风管轴线。偏移用于偏心变径，0 为同心。
+            </div>
+          </InspectorSection>
+        )}
 
         {builtin?.variants && builtin.variants.length > 0 && (
           <InspectorSection title="变体">
@@ -6481,7 +6628,7 @@ function DesignBottomBar({
           type="button"
           className="flex h-6 w-6 items-center justify-center rounded hover:bg-white/10"
           title="放大"
-          onClick={() => onZoom(Math.min(2, Math.round((zoom + 0.1) * 10) / 10))}
+          onClick={() => onZoom(Math.min(4, Math.round((zoom + 0.1) * 10) / 10))}
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
@@ -6789,7 +6936,7 @@ function DesignHelpDialog({
     ["Ctrl / ⌘ + D", "复制选中家具"],
     ["R", "旋转选中家具 90°"],
     ["Delete / Backspace", "删除当前选择"],
-    ["Esc", "取消选择、退出材质刷/平移"],
+    ["Esc", "取消选择、退出当前工具/材质刷"],
   ];
   return (
     <DesignModal
@@ -6798,6 +6945,12 @@ function DesignHelpDialog({
       onClose={onClose}
     >
       <div className="space-y-4 text-[11px] leading-5 text-slate-400">
+        <div className="rounded border border-white/10 bg-[#1b232e] p-3">
+          <div className="mb-1 text-xs font-medium text-slate-200">视图操作</div>
+          2D 画布：左键选择或框选，中键拖动平移，滚轮以光标为中心缩放。
+          <br />
+          3D 视图：左键仅选择，中键拖动平移，右键拖动旋转，滚轮缩放。
+        </div>
         <div className="rounded border border-white/10 bg-[#1b232e] p-3">
           <div className="mb-1 text-xs font-medium text-slate-200">绘图</div>
           直墙拖拽绘制；弧墙拖拽生成半圆，按住 Shift 反向；矩形墙拖拽出四段墙；异形墙连续点击节点，双击闭合并生成墙体。

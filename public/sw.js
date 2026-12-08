@@ -1,5 +1,5 @@
-/* VirtualFactory app-shell service worker. Original project asset. */
-const CACHE_NAME = "vf-shell-v37";
+/* 桃瑶洁净室 app-shell service worker. Original project asset. */
+const CACHE_NAME = "vf-shell-v38";
 const CORE = [
   "/",
   "/design",

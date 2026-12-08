@@ -86,6 +86,7 @@ type AssetPageProps = CommonPageProps & {
   onAssetsChanged: () => Promise<void>;
   onOpenSample: () => void;
   onOpenRealisticSample: () => void;
+  onOpenCleanroomSample: () => void;
 };
 
 function PageHeader({
@@ -521,11 +522,16 @@ export function AssetsPage({
   onToast,
   onOpenSample,
   onOpenRealisticSample,
+  onOpenCleanroomSample,
 }: AssetPageProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"recent" | "name" | "size">("recent");
   const [busy, setBusy] = useState(false);
+  const [importProgress, setImportProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
 
   const visible = useMemo(() => {
     const keyword = query.trim().toLowerCase();
@@ -548,36 +554,51 @@ export function AssetsPage({
   const importFiles = async (files: File[]) => {
     if (files.length === 0) return;
     setBusy(true);
-    const { inspectGlb } = await import("@/lib/vf/glb");
+    setImportProgress({ done: 0, total: files.length });
     let imported = 0;
     const failures: string[] = [];
-    for (const file of files) {
-      try {
-        if (!/\.glb$/i.test(file.name)) {
-          throw new Error("仅支持 .glb");
+    try {
+      const { inspectGlb, yieldToMainThread } = await import("@/lib/vf/glb");
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        try {
+          if (!/\.glb$/i.test(file.name)) {
+            throw new Error("仅支持 .glb");
+          }
+          const inspection = await inspectGlb(file);
+          const name = file.name.replace(/\.glb$/i, "").trim() || "导入素材";
+          const record: VfAssetRecord = {
+            id: makeId(),
+            name,
+            widthMm: inspection.widthMm,
+            depthMm: inspection.depthMm,
+            heightMm: inspection.heightMm,
+            thumbnail: inspection.thumbnail,
+            createdAt: new Date().toISOString(),
+            blob: file,
+          };
+          await saveAsset(record);
+          imported += 1;
+        } catch (error) {
+          failures.push(
+            `${file.name}: ${error instanceof Error ? error.message : "解析失败"}`
+          );
         }
-        const inspection = await inspectGlb(file);
-        const name = file.name.replace(/\.glb$/i, "").trim() || "导入素材";
-        const record: VfAssetRecord = {
-          id: makeId(),
-          name,
-          widthMm: inspection.widthMm,
-          depthMm: inspection.depthMm,
-          heightMm: inspection.heightMm,
-          thumbnail: inspection.thumbnail,
-          createdAt: new Date().toISOString(),
-          blob: file,
-        };
-        await saveAsset(record);
-        imported += 1;
-      } catch (error) {
-        failures.push(
-          `${file.name}: ${error instanceof Error ? error.message : "解析失败"}`
-        );
+        setImportProgress({ done: index + 1, total: files.length });
+        await yieldToMainThread();
+      }
+    } catch (error) {
+      failures.push(
+        `导入失败：${error instanceof Error ? error.message : "解析失败"}`
+      );
+    } finally {
+      try {
+        await onAssetsChanged();
+      } finally {
+        setBusy(false);
+        setImportProgress(null);
       }
     }
-    await onAssetsChanged();
-    setBusy(false);
     if (failures.length > 0) {
       onToast(
         `已导入 ${imported} 个，${failures.length} 个失败：${failures[0]}`
@@ -622,6 +643,13 @@ export function AssetsPage({
         description="项目、收藏和软装方案都保存在当前浏览器。导入的 GLB 会生成缩略图与真实尺寸，布置时只显示带缩略图的本地素材。"
         actions={
           <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onOpenCleanroomSample}
+            >
+              洁净室样板
+            </Button>
             <Button size="sm" variant="outline" onClick={onOpenRealisticSample}>
               真实样板
             </Button>
@@ -634,7 +662,11 @@ export function AssetsPage({
               disabled={busy}
             >
               <Upload className="h-4 w-4" />
-              {busy ? "正在导入…" : "导入 GLB"}
+              {busy
+                ? importProgress
+                  ? `正在导入 ${importProgress.done}/${importProgress.total}…`
+                  : "正在导入…"
+                : "导入 GLB"}
             </Button>
           </>
         }
@@ -721,6 +753,7 @@ export function FavoritesPage({
   onAssetsChanged,
   onToast,
   onNavigate,
+  onOpenCleanroomSample,
 }: AssetPageProps & { onNavigate: (nav: WorkbenchNav) => void }) {
   const favorites = assets.filter((asset) => favoriteIds.includes(asset.id));
 
@@ -756,10 +789,19 @@ export function FavoritesPage({
         title="我的收藏夹"
         description="收藏保存在当前浏览器，与设计器布置面板中的收藏同步。取消收藏后素材仍保留在素材库。"
         actions={
-          <Button size="sm" variant="outline" onClick={() => onNavigate("assets")}>
-            <Library className="h-4 w-4" />
-            打开素材库
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onOpenCleanroomSample}
+            >
+              洁净室样板
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => onNavigate("assets")}>
+              <Library className="h-4 w-4" />
+              打开素材库
+            </Button>
+          </>
         }
       />
       {favorites.length === 0 ? (
@@ -1402,7 +1444,7 @@ export function HelpPage({
       // 浏览器拒绝提供配额时保留未知值
     }
     const payload: Diagnostics = {
-      app: "VirtualFactory",
+      app: "桃瑶洁净室",
       version: "0.1.0",
       generatedAt: new Date().toISOString(),
       userAgent: navigator.userAgent,

@@ -8,6 +8,10 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "visual:check": "node scripts/visual-check.mjs",
+    "cleanroom:sample": "node scripts/cleanroom/build_sample.mjs",
+    "cleanroom:validate": "node scripts/cleanroom/validate_sample.mjs",
+    "cleanroom:textures": "node scripts/cleanroom/prepare_material_textures.mjs",
+    "textures:pvc": "node scripts/generate-pvc-floor-textures.mjs",
     "lint": "echo skip"
   },
   "dependencies": {

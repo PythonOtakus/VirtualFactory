@@ -1,0 +1,413 @@
+{
+  "name": "桃瑶洁净室 部件库",
+  "version": 1,
+  "generatedAt": "2026-12-08T13:16:32.797364+00:00",
+  "unit": "meters in Blender / millimetres in metadata",
+  "generator": "Blender 5.2.2 LTS + scripts/cleanroom/build_assets.py",
+  "referenceSource": "E:/洁净室图片",
+  "preview": "preview.jpg",
+  "notes": "参考照片仅用于结构、比例、材质和安装关系；尺寸未标处采用通用设计参数，不作为制造尺寸。",
+  "assets": [
+    {
+      "id": "cleanroom-01-screw-hanger",
+      "category": "01_丝杆与吊装",
+      "name": "丝杆吊装总成",
+      "variant": "screw-hanger",
+      "file": "models/01_丝杆吊装总成.glb",
+      "thumbnail": "thumbnails/cleanroom-01-screw-hanger.png",
+      "widthMm": 800,
+      "depthMm": 120,
+      "heightMm": 1432,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "丝杆吊装_尺寸未标_全牙丝杆梁夹与螺母_原075.jpg",
+        "丝杆吊装_尺寸未标_冲孔槽钢与连接件_原078.jpg",
+        "丝杆吊装_尺寸未标_风管底部槽钢丝杆连接_原176.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-02-aluminum-frame",
+      "category": "02_铝型材",
+      "name": "铝型材框架",
+      "variant": "aluminum-frame",
+      "file": "models/02_铝型材框架.glb",
+      "thumbnail": "thumbnails/cleanroom-02-aluminum-frame.png",
+      "widthMm": 1270,
+      "depthMm": 1270,
+      "heightMm": 85,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "铝型材_尺寸未标_墙板与顶板拼接_原124.jpg",
+        "铝型材_尺寸未标_墙顶收边框架与风管_原163.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-03-cleanroom-panel",
+      "category": "03_彩钢板",
+      "name": "机制彩钢夹芯板",
+      "variant": "cleanroom-panel",
+      "file": "models/03_机制彩钢夹芯板.glb",
+      "thumbnail": "thumbnails/cleanroom-03-cleanroom-panel.png",
+      "widthMm": 1200,
+      "depthMm": 70,
+      "heightMm": 2400,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "彩钢板_尺寸未标_夹芯板企口折边截面_原102.jpg",
+        "彩钢板_尺寸未标_双扇洁净门与观察窗_原005.jpg",
+        "彩钢板_尺寸未标_四组低位回风格栅与观察窗_原190.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-04-rect-duct",
+      "category": "04_矩形风管直管",
+      "name": "矩形风管直管",
+      "variant": "rect-duct",
+      "file": "models/04_矩形风管直管.glb",
+      "thumbnail": "thumbnails/cleanroom-04-rect-duct.png",
+      "widthMm": 1531,
+      "depthMm": 610,
+      "heightMm": 460,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "矩形风管_尺寸未标_矩形直管端部_原064.jpg",
+        "矩形风管_尺寸未标_法兰角部与螺栓孔_原067.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-05-reducer-concentric",
+      "category": "05_风管变径",
+      "name": "风管变径（同心）",
+      "variant": "reducer-concentric",
+      "file": "models/05_风管变径（同心）.glb",
+      "thumbnail": "thumbnails/cleanroom-05-reducer-concentric.png",
+      "widthMm": 681,
+      "depthMm": 802,
+      "heightMm": 502,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "风管变径_尺寸未标_多规格矩形过渡段_原042.jpg",
+        "风管变径_尺寸未标_矩形大小头与吊装_原068.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-05-reducer-eccentric",
+      "category": "05_风管变径",
+      "name": "风管变径（偏心）",
+      "variant": "reducer-eccentric",
+      "file": "models/05_风管变径（偏心）.glb",
+      "thumbnail": "thumbnails/cleanroom-05-reducer-eccentric.png",
+      "widthMm": 681,
+      "depthMm": 800,
+      "heightMm": 502,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "风管变径_尺寸未标_多规格矩形过渡段_原042.jpg",
+        "风管变径_尺寸未标_矩形大小头与吊装_原068.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-06-duct-flange",
+      "category": "06_风管法兰与螺栓",
+      "name": "风管法兰与螺栓",
+      "variant": "duct-flange",
+      "file": "models/06_风管法兰与螺栓.glb",
+      "thumbnail": "thumbnails/cleanroom-06-duct-flange.png",
+      "widthMm": 800,
+      "depthMm": 81,
+      "heightMm": 500,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "法兰螺栓_尺寸未标_冲孔法兰条正视_原069.jpg",
+        "法兰螺栓_尺寸未标_法兰角部与螺栓孔_原067.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-07-saddle-90",
+      "category": "07_风管马蹄口",
+      "name": "风管马蹄口（90°）",
+      "variant": "saddle-90",
+      "file": "models/07_风管马蹄口（90°）.glb",
+      "thumbnail": "thumbnails/cleanroom-07-saddle-90.png",
+      "widthMm": 655,
+      "depthMm": 1192,
+      "heightMm": 732,
+      "license": "Original procedural model",
+      "sourceRefs": [],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-07-saddle-45",
+      "category": "07_风管马蹄口",
+      "name": "风管马蹄口（45°）",
+      "variant": "saddle-45",
+      "file": "models/07_风管马蹄口（45°）.glb",
+      "thumbnail": "thumbnails/cleanroom-07-saddle-45.png",
+      "widthMm": 605,
+      "depthMm": 1100,
+      "heightMm": 720,
+      "license": "Original procedural model",
+      "sourceRefs": [],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-08-damper",
+      "category": "08_风阀",
+      "name": "手动多叶风量调节阀",
+      "variant": "damper",
+      "file": "models/08_手动多叶风量调节阀.glb",
+      "thumbnail": "thumbnails/cleanroom-08-damper.png",
+      "widthMm": 747,
+      "depthMm": 393,
+      "heightMm": 404,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "多叶风阀_尺寸未标_手动多叶风阀整体_原179.jpg",
+        "多叶风阀_尺寸未标_多叶调节阀内部叶片_原169.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-09-elbow-90",
+      "category": "09_风管弯头",
+      "name": "矩形圆弧弯头",
+      "variant": "elbow-90",
+      "file": "models/09_矩形圆弧弯头.glb",
+      "thumbnail": "thumbnails/cleanroom-09-elbow-90.png",
+      "widthMm": 863,
+      "depthMm": 875,
+      "heightMm": 400,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "风管弯头_尺寸未标_矩形九十度弯头正视_原065.jpg",
+        "风管弯头_尺寸未标_矩形圆弧弯头侧视_原073.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-10-ffu",
+      "category": "10_高效过滤器",
+      "name": "高效送风口",
+      "variant": "ffu",
+      "file": "models/10_高效送风口.glb",
+      "thumbnail": "thumbnails/cleanroom-10-ffu.png",
+      "widthMm": 640,
+      "depthMm": 693,
+      "heightMm": 1003,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "高效送风口_尺寸未标_高效送风箱体正视_原147.jpg",
+        "高效送风口_尺寸未标_高效送风口与顶板_原153.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-11-pass-box",
+      "category": "11_传递窗",
+      "name": "嵌入式洁净传递窗",
+      "variant": "pass-box",
+      "file": "models/11_嵌入式洁净传递窗.glb",
+      "thumbnail": "thumbnails/cleanroom-11-pass-box.png",
+      "widthMm": 900,
+      "depthMm": 704,
+      "heightMm": 700,
+      "license": "Original procedural model",
+      "sourceRefs": [],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-12-air-shower",
+      "category": "12_风淋室",
+      "name": "单人风淋室",
+      "variant": "air-shower",
+      "file": "models/12_单人风淋室.glb",
+      "thumbnail": "thumbnails/cleanroom-12-air-shower.png",
+      "widthMm": 1320,
+      "depthMm": 1321,
+      "heightMm": 2200,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "风淋室_尺寸未标_单人风淋室正视_原103.jpg",
+        "风淋室_尺寸未标_通道式风淋喷嘴阵列_原104.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-13-cargo-shower",
+      "category": "13_货淋室",
+      "name": "货淋室",
+      "variant": "cargo-shower",
+      "file": "models/13_货淋室.glb",
+      "thumbnail": "thumbnails/cleanroom-13-cargo-shower.png",
+      "widthMm": 2515,
+      "depthMm": 3180,
+      "heightMm": 2700,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "货淋室_尺寸未标_货淋通道双端卷帘门_原016.jpg",
+        "货淋室_尺寸未标_货淋通道及蓝色卷帘门内部_原015.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-14-electrical-cabinet",
+      "category": "14_配电柜",
+      "name": "落地式配电控制柜",
+      "variant": "electrical-cabinet",
+      "file": "models/14_落地式配电控制柜.glb",
+      "thumbnail": "thumbnails/cleanroom-14-electrical-cabinet.png",
+      "widthMm": 800,
+      "depthMm": 434,
+      "heightMm": 2000,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "配电控制柜_尺寸未标_配电控制柜与货淋室_原162.jpg",
+        "配电控制柜_尺寸未标_空调箱体检修门及电控区域_原027.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-15-sliding-door",
+      "category": "15_电动门",
+      "name": "双扇电动平移洁净门",
+      "variant": "sliding-door",
+      "file": "models/15_双扇电动平移洁净门.glb",
+      "thumbnail": "thumbnails/cleanroom-15-sliding-door.png",
+      "widthMm": 1900,
+      "depthMm": 299,
+      "heightMm": 2430,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "电动门_尺寸未标_双扇平移门与风淋设备_原003.jpg",
+        "电动门_尺寸未标_货淋通道双端卷帘门_原016.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-15-roller-door",
+      "category": "15_电动门",
+      "name": "蓝色电动快速卷帘门",
+      "variant": "roller-door",
+      "file": "models/15_蓝色电动快速卷帘门.glb",
+      "thumbnail": "thumbnails/cleanroom-15-roller-door.png",
+      "widthMm": 2280,
+      "depthMm": 450,
+      "heightMm": 2860,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "电动门_尺寸未标_双扇平移门与风淋设备_原003.jpg",
+        "电动门_尺寸未标_货淋通道双端卷帘门_原016.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-16-return-grille",
+      "category": "16_回风过滤",
+      "name": "低位回风格栅与滤网",
+      "variant": "return-grille",
+      "file": "models/16_低位回风格栅与滤网.glb",
+      "thumbnail": "thumbnails/cleanroom-16-return-grille.png",
+      "widthMm": 810,
+      "depthMm": 315,
+      "heightMm": 810,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "回风过滤_尺寸未标_四组低位回风格栅正视_原189.jpg",
+        "回风过滤_尺寸未标_回风夹道滤网及边框_原174.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-17-ahu",
+      "category": "17_MAU与AHU",
+      "name": "模块化空调箱（功能段待确认）",
+      "variant": "ahu",
+      "file": "models/17_模块化空调箱（功能段待确认）.glb",
+      "thumbnail": "thumbnails/cleanroom-17-ahu.png",
+      "widthMm": 2910,
+      "depthMm": 1980,
+      "heightMm": 2299,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "空调机组_尺寸未标_室外空调箱体与钢平台全景_原017.jpg",
+        "空调机组_尺寸未标_风冷设备顶部轴流风机_原021.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-17-outdoor-condenser",
+      "category": "17_MAU与AHU",
+      "name": "风冷冷凝设备（室外）",
+      "variant": "outdoor-condenser",
+      "file": "models/17_风冷冷凝设备（室外）.glb",
+      "thumbnail": "thumbnails/cleanroom-17-outdoor-condenser.png",
+      "widthMm": 2650,
+      "depthMm": 1400,
+      "heightMm": 1453,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "空调机组_尺寸未标_室外空调箱体与钢平台全景_原017.jpg",
+        "空调机组_尺寸未标_风冷设备顶部轴流风机_原021.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-18-flex-straight",
+      "category": "18_风管软连接",
+      "name": "矩形风管软连接（平直）",
+      "variant": "flex-straight",
+      "file": "models/18_矩形风管软连接（平直）.glb",
+      "thumbnail": "thumbnails/cleanroom-18-flex-straight.png",
+      "widthMm": 412,
+      "depthMm": 680,
+      "heightMm": 470,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "软连接_尺寸未标_红色软接褶皱近景_原089.jpg",
+        "软连接_尺寸未标_红色软接及法兰压条_原088.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-18-flex-bent",
+      "category": "18_风管软连接",
+      "name": "矩形风管软连接（弯曲）",
+      "variant": "flex-bent",
+      "file": "models/18_矩形风管软连接（弯曲）.glb",
+      "thumbnail": "thumbnails/cleanroom-18-flex-bent.png",
+      "widthMm": 412,
+      "depthMm": 770,
+      "heightMm": 470,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "软连接_尺寸未标_红色软接褶皱近景_原089.jpg",
+        "软连接_尺寸未标_红色软接及法兰压条_原088.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    },
+    {
+      "id": "cleanroom-19-cleanroom-window",
+      "category": "19_洁净观察窗",
+      "name": "彩钢板嵌入式洁净观察窗",
+      "variant": "cleanroom-window",
+      "file": "models/19_彩钢板嵌入式洁净观察窗.glb",
+      "thumbnail": "thumbnails/cleanroom-19-cleanroom-window.png",
+      "widthMm": 1060,
+      "depthMm": 120,
+      "heightMm": 860,
+      "license": "Original procedural model",
+      "sourceRefs": [
+        "洁净观察窗_尺寸未标_彩钢板围护与观察窗_原107.jpg",
+        "洁净观察窗_尺寸未标_四组低位回风格栅与观察窗_原190.jpg"
+      ],
+      "notes": "参数化初版；参考图标为尺寸未标，具体工程尺寸需按图纸确认。"
+    }
+  ]
+}

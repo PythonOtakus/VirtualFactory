@@ -85,6 +85,14 @@ export type VfItem = {
     holeWidth?: number;
     holeHeight?: number;
     holeOffset?: number;
+    /** 参数化矩形风管变径；均为画布单位 */
+    ductLength?: number;
+    ductInletWidth?: number;
+    ductInletHeight?: number;
+    ductOutletWidth?: number;
+    ductOutletHeight?: number;
+    ductOffsetWidth?: number;
+    ductOffsetHeight?: number;
   };
   /** 离地高度，画布单位；结构梁等悬空构件使用 */
   elevation?: number;

@@ -49,6 +49,7 @@
 | Bloom / SMAA / 高质量 SSAO | ✅ | `Design3D.tsx` |
 | 低/中/高实时质量档位 | ✅ | `types.ts` + `storage.ts` + `Design3D.tsx` |
 | 点光/射灯/灯带、单灯开关、灯光组 | ✅ | `types.ts` + `storage.ts` + `Design3D.tsx` |
+| 3D 灯带外观：线性金属灯槽 + 内嵌发光扩散板，点/射灯保留灯泡符号 | ✅ | `Design3D.tsx` |
 | 阴影预算（中 2 / 高 4）自动降级 | ✅ | `Design3D.tsx` |
 | IES 配光导入（射灯近似） | ✅ | `ies.ts` + `DesignShell.tsx` |
 | GPU 批量渲染（1080p/2K/4K） | ✅ | `Design3D.tsx` + `jszip` |
@@ -67,8 +68,9 @@
 | 碰撞开关/重叠提示/边界收边 | ✅ | `items.ts` + `DesignShell.tsx` + `Design3D.tsx` |
 | 本地 GLB 导入/缩略图/搜索/使用中保护 | ✅ | `glb.ts` + `storage.ts` + `DesignShell.tsx` |
 | GLB 多文件导入 / 素材收藏 | ✅ | `DesignShell.tsx` + localStorage |
+| 布置栏素材拖入 2D 画布（吸附/碰撞/撤销/自动保存） | ✅ | `DesignCanvas.tsx` + `DesignShell.tsx` |
 | 直墙/弧墙/矩形墙/异形墙 | ✅ | `DesignCanvas.tsx` + `DesignShell.tsx` |
-| 材质刷 / 平移 / 显示控制 / 方案搜索 | ✅ | `DesignShell.tsx` |
+| 材质刷 / 中键平移 / 显示控制 / 方案搜索 | ✅ | `DesignShell.tsx` |
 | 结构柱 / 结构梁 / 直跑楼梯 | ✅ | `catalog.ts` + `furniture3d.ts` + `DesignShell.tsx` |
 | 多楼层新建/切换/随工程保存 | ✅ | `types.ts` + `storage.ts` + `DesignShell.tsx` |
 | DXF 户型导入（LINE/LWPOLYLINE） | ✅ | `dxf-import.ts` + `DesignShell.tsx` |
@@ -121,6 +123,22 @@
 | 65 m² 真实客餐厅样板（14 件家具/3 相机/5 灯） | ✅ | `public/samples/realistic-living.vfz` |
 | 首页「真实样板」一键载入并写入 IndexedDB | ✅ | `Workbench.tsx` |
 | Blender 处理与素材下载脚本 | ✅ | `scripts/realistic-assets/` |
+
+### 1.8 洁净室完整机电样板
+
+| 模块 | 状态 | 文件 |
+|------|------|------|
+| ISO 7 洁净生产区 + 三面回风夹道 + AHU 机房 + 人员/物料气锁 | ✅ | `public/samples/cleanroom-sample.vf.json` |
+| 新风/送风/回风管、软接、变径、法兰、弯头、马蹄口、风阀、丝杆吊装 | ✅ | 24 个洁净室 GLB + 样板项目 |
+| 参数化矩形风管变径（入口/出口宽高、长度、水平/垂直偏心、离地高度） | ✅ | `ducts.ts` + `furniture3d.ts` + `DesignShell.tsx` |
+| PBR 材质与 UV：拉丝金属/白漆橘皮/织物法线/玻璃，贴图内嵌 GLB | ✅ | `build_assets.py` + `prepare_material_textures.mjs` |
+| 浅灰 PVC 洁净地板：程序化 color/normal/roughness + 旧样板自动迁移 | ✅ | `materials.ts` + `public/textures/pvc-floor` + `cleanroomAssets.ts` |
+| 内置 07 资产本地迁移：覆盖 24 张透明缩略图、07 GLB 并同步项目实例尺寸 | ✅ | `cleanroomAssets.ts` |
+| 6 台 FFU、6 组低位回风格栅、2 扇观察窗、5 樘电动平移门、1 樘快速卷帘门 | ✅ | 样板项目 |
+| 风淋室、货淋室、嵌入式传递窗、AHU、室外冷凝、配电柜、彩钢夹板、铝型材 | ✅ | 样板项目 |
+| 6 盏洁净室 LED + 4 盏辅助照明、6 个样板相机 | ✅ | 样板项目 |
+| 一键载入与 24 个 GLB 本地素材包 | ✅ | `public/samples/cleanroom-sample.vfz` + `Workbench.tsx` |
+| 样板生成器与完整性校验（房间/洞口/13 类系统/24 资产） | ✅ | `scripts/cleanroom/build_sample.mjs`、`validate_sample.mjs` |
 
 ## 2. 验证摘要
 

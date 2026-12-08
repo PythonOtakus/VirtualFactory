@@ -117,7 +117,7 @@ export async function importBundle(text: string): Promise<{
   }
   const bundle = parsed as Partial<VfBundle>;
   if (bundle.format !== "virtual-factory-bundle" || !bundle.project) {
-    throw new Error("文件不是 VirtualFactory .vfz 工程包");
+    throw new Error("文件不是桃瑶洁净室 .vfz 工程包");
   }
   if (!Array.isArray(bundle.project.walls)) {
     throw new Error("工程包缺少 walls 数组");

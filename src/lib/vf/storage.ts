@@ -262,6 +262,13 @@ function normalizeItemParams(
     holeWidth?: unknown;
     holeHeight?: unknown;
     holeOffset?: unknown;
+    ductLength?: unknown;
+    ductInletWidth?: unknown;
+    ductInletHeight?: unknown;
+    ductOutletWidth?: unknown;
+    ductOutletHeight?: unknown;
+    ductOffsetWidth?: unknown;
+    ductOffsetHeight?: unknown;
   };
   if (
     input.doors === undefined &&
@@ -269,7 +276,14 @@ function normalizeItemParams(
     input.steps === undefined &&
     input.holeWidth === undefined &&
     input.holeHeight === undefined &&
-    input.holeOffset === undefined
+    input.holeOffset === undefined &&
+    input.ductLength === undefined &&
+    input.ductInletWidth === undefined &&
+    input.ductInletHeight === undefined &&
+    input.ductOutletWidth === undefined &&
+    input.ductOutletHeight === undefined &&
+    input.ductOffsetWidth === undefined &&
+    input.ductOffsetHeight === undefined
   ) {
     return undefined;
   }
@@ -287,6 +301,27 @@ function normalizeItemParams(
       : {}),
     ...(input.holeOffset !== undefined
       ? { holeOffset: Math.round(clampNumber(input.holeOffset, 0, 300, 50)) }
+      : {}),
+    ...(input.ductLength !== undefined
+      ? { ductLength: clampNumber(input.ductLength, 10, 600, 65) }
+      : {}),
+    ...(input.ductInletWidth !== undefined
+      ? { ductInletWidth: clampNumber(input.ductInletWidth, 10, 600, 80) }
+      : {}),
+    ...(input.ductInletHeight !== undefined
+      ? { ductInletHeight: clampNumber(input.ductInletHeight, 5, 300, 50) }
+      : {}),
+    ...(input.ductOutletWidth !== undefined
+      ? { ductOutletWidth: clampNumber(input.ductOutletWidth, 10, 600, 40) }
+      : {}),
+    ...(input.ductOutletHeight !== undefined
+      ? { ductOutletHeight: clampNumber(input.ductOutletHeight, 5, 300, 25) }
+      : {}),
+    ...(input.ductOffsetWidth !== undefined
+      ? { ductOffsetWidth: clampNumber(input.ductOffsetWidth, -300, 300, 0) }
+      : {}),
+    ...(input.ductOffsetHeight !== undefined
+      ? { ductOffsetHeight: clampNumber(input.ductOffsetHeight, -300, 300, 0) }
       : {}),
   };
 }
@@ -589,6 +624,16 @@ export async function getAssetRecord(
 export async function saveAsset(record: VfAssetRecord): Promise<void> {
   await ensureMigrated();
   await getDb().assets.put(record);
+}
+
+/** 只更新缩略图，不重写 GLB Blob（用于内置资产缩略图升级）。 */
+export async function updateAssetThumbnail(
+  id: string,
+  thumbnail: string | null
+): Promise<boolean> {
+  await ensureMigrated();
+  const updated = await getDb().assets.update(id, { thumbnail });
+  return updated > 0;
 }
 
 export async function deleteAsset(id: string): Promise<void> {

@@ -29,6 +29,7 @@ import {
   type VfMaterialId,
 } from "@/lib/vf/materials";
 import { createFurnitureGroup } from "@/components/vf/furniture3d";
+import { isDuctReducerItem } from "@/lib/vf/ducts";
 import {
   createAssetInstance,
   createAssetPlaceholder,
@@ -128,7 +129,7 @@ type WalkKey = "w" | "a" | "s" | "d" | "shift";
 
 function disposeObject(object: THREE.Object3D): void {
   object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return;
+    if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.LineSegments)) return;
     child.geometry.dispose();
     if (Array.isArray(child.material)) {
       child.material.forEach((material) => material.dispose());
@@ -471,9 +472,13 @@ export function Design3D({
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.screenSpacePanning = true;
+    controls.zoomToCursor = true;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.minDistance = 40;
     controls.maxDistance = 12000;
+    controls.mouseButtons.LEFT = null;
+    controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
+    controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
 
     const transform = new TransformControls(camera, renderer.domElement);
     transform.setSize(0.8);
@@ -768,6 +773,10 @@ export function Design3D({
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      if (event.button === 1) {
+        // 阻止 Chromium 的中键自动滚动，让中键专用于平移。
+        event.preventDefault();
+      }
       if (
         modeRef.current === "orbit" &&
         event.shiftKey &&
@@ -952,11 +961,15 @@ export function Design3D({
         controls.enabled = true;
       }
     };
+    const onMouseDown = (event: MouseEvent) => {
+      if (event.button === 1) event.preventDefault();
+    };
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointercancel", onPointerUp);
+    renderer.domElement.addEventListener("mousedown", onMouseDown);
     renderer.domElement.addEventListener("click", onClick);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -1110,6 +1123,7 @@ export function Design3D({
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+      renderer.domElement.removeEventListener("mousedown", onMouseDown);
       renderer.domElement.removeEventListener("click", onClick);
       renderer.domElement.removeEventListener("pointermove", onGizmoHover);
       window.removeEventListener("keydown", onKeyDown);
@@ -1966,7 +1980,11 @@ export function Design3D({
     // Furniture.
     for (const item of project.items) {
       let itemGroup: THREE.Group;
-      if (item.assetId) {
+      if (isDuctReducerItem(item)) {
+        itemGroup = createFurnitureGroup(item);
+        group.add(itemGroup);
+        itemGroups.set(item.id, itemGroup);
+      } else if (item.assetId) {
         const placeholder = createAssetPlaceholder(item);
         itemGroup = placeholder;
         group.add(placeholder);
@@ -2094,7 +2112,10 @@ export function Design3D({
     for (const group of lightGroupsRef.current.values()) {
       content.remove(group);
       group.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
+        if (
+          child instanceof THREE.Mesh ||
+          child instanceof THREE.LineSegments
+        ) {
           child.geometry.dispose();
           if (Array.isArray(child.material)) {
             child.material.forEach((material) => material.dispose());
@@ -2142,120 +2163,155 @@ export function Design3D({
 
       const color = new THREE.Color(light.color);
       const displayColor = active ? color : new THREE.Color("#59616b");
-      const emitterMaterial = new THREE.MeshStandardMaterial({
-        color: displayColor,
-        emissive: displayColor,
-        emissiveIntensity: active ? 1.6 : 0.05,
-        roughness: 0.4,
-      });
-      const emitter = new THREE.Mesh(
-        new THREE.SphereGeometry(selected ? 7 : 5, 16, 12),
-        emitterMaterial
-      );
-      emitter.userData.lightId = light.id;
-      emitter.userData.editorHelper = true;
-      group.add(emitter);
 
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(
-          selected ? 10 : 8,
-          selected ? 13 : 10,
-          32
-        ),
-        new THREE.MeshBasicMaterial({
-          color: selected ? 0xffd166 : displayColor,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: selected ? 0.95 : active ? 0.45 : 0.15,
-        })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.userData.lightId = light.id;
-      ring.userData.editorHelper = true;
-      group.add(ring);
-
-      if (active && light.kind === "point") {
-        const point = new THREE.PointLight(
-          color,
-          light.intensity,
-          light.distance,
-          2
+      if (light.kind === "area") {
+        // 线性灯带：浅色金属灯槽 + 内嵌发光扩散板，不再使用中心灯泡。
+        const width = Math.max(8, light.width);
+        const depth = Math.max(4, light.depth);
+        const housingWidth = width + 2.4;
+        const housingDepth = depth + 2.4;
+        const housingHeight = 4.5;
+        const housing = new THREE.Mesh(
+          new THREE.BoxGeometry(housingWidth, housingHeight, housingDepth),
+          new THREE.MeshStandardMaterial({
+            color: "#c7cfd4",
+            roughness: 0.42,
+            metalness: 0.45,
+          })
         );
-        point.userData.lightId = light.id;
-        const shadowsEnabled = shadowAllowed.has(light.id);
-        point.castShadow = shadowsEnabled;
-        if (shadowsEnabled) {
-          const size = project.meta.renderQuality === "high" ? 1024 : 512;
-          point.shadow.mapSize.set(size, size);
-          point.shadow.camera.near = 1;
-          point.shadow.camera.far = Math.max(10, light.distance);
-          point.shadow.bias = -0.0008;
-          point.shadow.normalBias = 0.5;
+        housing.position.y = 1 + housingHeight / 2;
+        housing.userData.lightId = light.id;
+        housing.userData.editorHelper = true;
+        group.add(housing);
+
+        const diffuser = new THREE.Mesh(
+          new THREE.BoxGeometry(
+            Math.max(2, width - 4),
+            1.2,
+            Math.max(1.2, depth - 4)
+          ),
+          new THREE.MeshStandardMaterial({
+            color: active ? color : displayColor,
+            emissive: active ? color : new THREE.Color("#1a1f24"),
+            emissiveIntensity: active ? 1.35 : 0.04,
+            roughness: 0.28,
+            metalness: 0,
+          })
+        );
+        diffuser.position.y = 0.6;
+        diffuser.userData.lightId = light.id;
+        diffuser.userData.editorHelper = true;
+        group.add(diffuser);
+
+        if (selected) {
+          const outline = new THREE.LineSegments(
+            new THREE.EdgesGeometry(
+              new THREE.BoxGeometry(
+                housingWidth + 0.6,
+                housingHeight + 0.6,
+                housingDepth + 0.6
+              )
+            ),
+            new THREE.LineBasicMaterial({
+              color: 0xffd166,
+              transparent: true,
+              opacity: 0.95,
+            })
+          );
+          outline.position.y = housing.position.y;
+          outline.userData.lightId = light.id;
+          outline.userData.editorHelper = true;
+          group.add(outline);
         }
-        group.add(point);
-      } else if (active && light.kind === "spot") {
-        const spot = new THREE.SpotLight(
-          color,
-          light.intensity,
-          light.distance,
-          THREE.MathUtils.degToRad(light.angle),
-          light.penumbra,
-          2
-        );
-        spot.target.position.set(0, -light.height, 0);
-        spot.userData.lightId = light.id;
-        const shadowsEnabled = shadowAllowed.has(light.id);
-        spot.castShadow = shadowsEnabled;
-        if (shadowsEnabled) {
-          const size = project.meta.renderQuality === "high" ? 1024 : 512;
-          spot.shadow.mapSize.set(size, size);
-          spot.shadow.camera.near = 1;
-          spot.shadow.camera.far = Math.max(10, light.distance);
-          spot.shadow.bias = -0.0006;
-          spot.shadow.normalBias = 0.5;
-        }
-        group.add(spot);
-        group.add(spot.target);
-      }
 
-      if (active && light.kind === "area") {
-        const area = new THREE.RectAreaLight(
-          color,
-          light.intensity,
-          light.width,
-          light.depth
-        );
-        area.rotation.x = Math.PI / 2;
-        area.userData.lightId = light.id;
-        group.add(area);
-
-        const panel = new THREE.Mesh(
-          new THREE.PlaneGeometry(light.width, light.depth),
-          new THREE.MeshBasicMaterial({
+        if (active) {
+          const area = new THREE.RectAreaLight(
             color,
-            transparent: true,
-            opacity: 0.85,
-            side: THREE.DoubleSide,
-          })
+            light.intensity,
+            width,
+            depth
+          );
+          area.rotation.x = Math.PI / 2;
+          area.position.y = 0.02;
+          area.userData.lightId = light.id;
+          group.add(area);
+        }
+      } else {
+        const emitterMaterial = new THREE.MeshStandardMaterial({
+          color: displayColor,
+          emissive: displayColor,
+          emissiveIntensity: active ? 1.6 : 0.05,
+          roughness: 0.4,
+        });
+        const emitter = new THREE.Mesh(
+          new THREE.SphereGeometry(selected ? 7 : 5, 16, 12),
+          emitterMaterial
         );
-        panel.rotation.x = -Math.PI / 2;
-        panel.position.y = 0.05;
-        panel.userData.lightId = light.id;
-        group.add(panel);
-      } else if (light.kind === "area") {
-        const panel = new THREE.Mesh(
-          new THREE.PlaneGeometry(light.width, light.depth),
+        emitter.userData.lightId = light.id;
+        emitter.userData.editorHelper = true;
+        group.add(emitter);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(
+            selected ? 10 : 8,
+            selected ? 13 : 10,
+            32
+          ),
           new THREE.MeshBasicMaterial({
-            color: displayColor,
-            transparent: true,
-            opacity: 0.2,
+            color: selected ? 0xffd166 : displayColor,
             side: THREE.DoubleSide,
+            transparent: true,
+            opacity: selected ? 0.95 : active ? 0.45 : 0.15,
           })
         );
-        panel.rotation.x = -Math.PI / 2;
-        panel.position.y = 0.05;
-        panel.userData.lightId = light.id;
-        group.add(panel);
+        ring.rotation.x = -Math.PI / 2;
+        ring.userData.lightId = light.id;
+        ring.userData.editorHelper = true;
+        group.add(ring);
+
+        if (active && light.kind === "point") {
+          const point = new THREE.PointLight(
+            color,
+            light.intensity,
+            light.distance,
+            2
+          );
+          point.userData.lightId = light.id;
+          const shadowsEnabled = shadowAllowed.has(light.id);
+          point.castShadow = shadowsEnabled;
+          if (shadowsEnabled) {
+            const size = project.meta.renderQuality === "high" ? 1024 : 512;
+            point.shadow.mapSize.set(size, size);
+            point.shadow.camera.near = 1;
+            point.shadow.camera.far = Math.max(10, light.distance);
+            point.shadow.bias = -0.0008;
+            point.shadow.normalBias = 0.5;
+          }
+          group.add(point);
+        } else if (active && light.kind === "spot") {
+          const spot = new THREE.SpotLight(
+            color,
+            light.intensity,
+            light.distance,
+            THREE.MathUtils.degToRad(light.angle),
+            light.penumbra,
+            2
+          );
+          spot.target.position.set(0, -light.height, 0);
+          spot.userData.lightId = light.id;
+          const shadowsEnabled = shadowAllowed.has(light.id);
+          spot.castShadow = shadowsEnabled;
+          if (shadowsEnabled) {
+            const size = project.meta.renderQuality === "high" ? 1024 : 512;
+            spot.shadow.mapSize.set(size, size);
+            spot.shadow.camera.near = 1;
+            spot.shadow.camera.far = Math.max(10, light.distance);
+            spot.shadow.bias = -0.0006;
+            spot.shadow.normalBias = 0.5;
+          }
+          group.add(spot);
+          group.add(spot.target);
+        }
       }
 
       content.add(group);
@@ -3700,7 +3756,7 @@ export function Design3D({
           ? "漫游模式 · 拖拽视角 · WASD 移动 · Shift 加速 · Esc 退出"
           : selectedItemIds.length > 0
             ? "3D 视图 · 拖动控制柄移动/旋转 · Shift+拖拽框选 · 点击空白取消"
-            : "3D 视图 · 拖拽旋转 · Shift+拖拽框选 · 滚轮缩放 · 点击家具选择"}
+            : "3D 视图 · 左键选择 · 中键平移 · 右键旋转 · 滚轮缩放 · Shift+拖拽框选"}
       </div>
       {shadowDemoted > 0 && (
         <div
