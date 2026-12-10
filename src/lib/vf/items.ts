@@ -126,34 +126,76 @@ export function isFloorCovering(
   return item.catalogId === "rug" || item.height <= 4;
 }
 
-/** Separating-axis overlap test for two rotated furniture footprints. */
-export function itemsOverlap(
-  first: Pick<
-    VfItem,
-    | "x"
-    | "y"
-    | "width"
-    | "depth"
-    | "rotation"
-    | "catalogId"
-    | "height"
-    | "overhead"
-  >,
-  second: Pick<
-    VfItem,
-    | "x"
-    | "y"
-    | "width"
-    | "depth"
-    | "rotation"
-    | "catalogId"
-    | "height"
-    | "overhead"
-  >,
+const CLEANROOM_PANEL_ASSET_ID = "cleanroom-03-cleanroom-panel";
+const PASS_BOX_ASSET_ID = "cleanroom-11-pass-box";
+const CLEANROOM_WINDOW_ASSET_ID = "cleanroom-19-cleanroom-window";
+
+/** 彩钢板与传递窗/观察窗在施工中是“开洞嵌入”关系，设计期允许重叠。 */
+export function isCleanroomPanelItem(item: {
+  assetId?: string;
+  name?: string;
+}): boolean {
+  return (
+    item.assetId === CLEANROOM_PANEL_ASSET_ID ||
+    /彩钢板|彩钢夹芯板|cleanroom panel/i.test(item.name ?? "")
+  );
+}
+
+export function isPassBoxItem(item: {
+  assetId?: string;
+  name?: string;
+}): boolean {
+  return (
+    item.assetId === PASS_BOX_ASSET_ID ||
+    /传递窗|pass\s*box|pass-box/i.test(item.name ?? "")
+  );
+}
+
+export function isCleanroomWindowItem(item: {
+  assetId?: string;
+  name?: string;
+}): boolean {
+  return (
+    item.assetId === CLEANROOM_WINDOW_ASSET_ID ||
+    /观察窗|cleanroom\s*window|cleanroom-window/i.test(item.name ?? "")
+  );
+}
+
+export function allowsEmbeddedOverlap(
+  first: { assetId?: string; name?: string },
+  second: { assetId?: string; name?: string }
+): boolean {
+  const firstPanel = isCleanroomPanelItem(first);
+  const secondPanel = isCleanroomPanelItem(second);
+  return (
+    (firstPanel &&
+      (isPassBoxItem(second) || isCleanroomWindowItem(second))) ||
+    (secondPanel &&
+      (isPassBoxItem(first) || isCleanroomWindowItem(first)))
+  );
+}
+
+type OverlapItem = Pick<
+  VfItem,
+  | "x"
+  | "y"
+  | "width"
+  | "depth"
+  | "rotation"
+  | "catalogId"
+  | "height"
+  | "overhead"
+> & {
+  assetId?: string;
+  name?: string;
+};
+
+/** Separating-axis overlap test for two rotated footprints, before role exemptions. */
+export function itemFootprintsOverlap(
+  first: Pick<VfItem, "x" | "y" | "width" | "depth" | "rotation">,
+  second: Pick<VfItem, "x" | "y" | "width" | "depth" | "rotation">,
   shrink = 0.75
 ): boolean {
-  if (first.overhead || second.overhead) return false;
-  if (isFloorCovering(first) || isFloorCovering(second)) return false;
   const a = itemCorners({
     ...first,
     width: Math.max(1, first.width - shrink * 2),
@@ -171,6 +213,18 @@ export function itemsOverlap(
     if (pa.max <= pb.min + 1e-6 || pb.max <= pa.min + 1e-6) return false;
   }
   return true;
+}
+
+/** Separating-axis overlap test for two rotated furniture footprints. */
+export function itemsOverlap(
+  first: OverlapItem,
+  second: OverlapItem,
+  shrink = 0.75
+): boolean {
+  if (first.overhead || second.overhead) return false;
+  if (isFloorCovering(first) || isFloorCovering(second)) return false;
+  if (allowsEmbeddedOverlap(first, second)) return false;
+  return itemFootprintsOverlap(first, second, shrink);
 }
 
 export function findOverlappingItemIds(items: VfItem[]): Set<string> {

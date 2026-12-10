@@ -1,5 +1,6 @@
 import {
   getAssetRecord,
+  listAssets,
   listProjects,
   saveAsset,
   saveProject,
@@ -8,13 +9,14 @@ import {
 import type { VfAssetRecord } from "./types";
 
 const MIGRATION_KEY = "vf.cleanroomBuiltInRevision";
-const MIGRATION_REVISION = "transparent-thumbnails-2026-12";
+const MIGRATION_REVISION = "air-shower-door-hardware-2026-12";
 const FLOOR_MIGRATION_KEY = "vf.cleanroomFloorRevision";
 const FLOOR_MIGRATION_REVISION = "pvc-floor-2026-12";
 const CLEANROOM_SAMPLE_ID = "vf-cleanroom-sample";
-const SADDLE_IDS = [
+const REFRESH_IDS = [
   "cleanroom-07-saddle-90",
   "cleanroom-07-saddle-45",
+  "cleanroom-12-air-shower",
 ] as const;
 
 type ManifestAsset = {
@@ -56,12 +58,14 @@ async function runMigration(): Promise<boolean> {
     assets?: ManifestAsset[];
   };
   const entries = manifest.assets ?? [];
-  const saddles = entries.filter((entry) =>
-    (SADDLE_IDS as readonly string[]).includes(entry.id)
+  const refreshEntries = entries.filter((entry) =>
+    (REFRESH_IDS as readonly string[]).includes(entry.id)
   );
-  if (saddles.length !== SADDLE_IDS.length) return false;
+  if (refreshEntries.length !== REFRESH_IDS.length) return false;
 
-  const byId = new Map(saddles.map((entry) => [entry.id, entry] as const));
+  const byId = new Map(
+    refreshEntries.map((entry) => [entry.id, entry] as const)
+  );
   for (const entry of entries) {
     const thumbResponse = await fetchNoStore(
       `/assets/cleanroom/${entry.thumbnail}`
@@ -115,6 +119,33 @@ async function runMigration(): Promise<boolean> {
     if (changed) await saveProject({ ...project, items });
   }
 
+  // 早期手动导入的 GLB 会生成随机素材 ID（例如 `12_单人风淋室`）。
+  // 这些副本也在项目里，必须一起替换，否则用户选中的仍是旧喷嘴。
+  const builtInAirShower = await getAssetRecord("cleanroom-12-air-shower");
+  if (builtInAirShower) {
+    const installed = await listAssets();
+    for (const asset of installed) {
+      if (asset.id === builtInAirShower.id) continue;
+      const name = asset.name.trim();
+      const isLegacyAirShower =
+        name === "12_单人风淋室" ||
+        name === "12_风淋室" ||
+        name === "单人风淋室";
+      const sameEnvelope =
+        Math.abs(asset.widthMm - builtInAirShower.widthMm) <= 10 &&
+        Math.abs(asset.heightMm - builtInAirShower.heightMm) <= 10;
+      if (!isLegacyAirShower || !sameEnvelope) continue;
+      await saveAsset({
+        ...asset,
+        widthMm: builtInAirShower.widthMm,
+        depthMm: builtInAirShower.depthMm,
+        heightMm: builtInAirShower.heightMm,
+        thumbnail: builtInAirShower.thumbnail,
+        blob: builtInAirShower.blob,
+      });
+    }
+  }
+
   window.localStorage.setItem(MIGRATION_KEY, MIGRATION_REVISION);
   return true;
 }
@@ -145,8 +176,8 @@ async function runFloorMigration(): Promise<boolean> {
 /**
  * 内置洁净室资产升级：
  * - 将 24 个缩略图刷新为透明 PNG；
- * - 覆盖 07 马蹄口的 GLB（水平轴向）；
- * - 同步项目中 07 实例的新外廓尺寸；
+ * - 覆盖 07 马蹄口、12 风淋室的 GLB；
+ * - 同步项目中 07/12 实例的新外廓尺寸；
  * - 将已保存样板的地面升级为 PVC 洁净地板。
  */
 export function ensureCleanroomBuiltInAssets(): Promise<boolean> {

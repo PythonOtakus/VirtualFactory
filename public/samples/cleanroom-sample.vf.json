@@ -3,8 +3,8 @@
   "id": "vf-cleanroom-sample",
   "name": "ISO 7 洁净室 · 完整机电样板",
   "kind": "commercial",
-  "createdAt": "2026-12-08T13:54:00.021Z",
-  "updatedAt": "2026-12-08T13:54:00.021Z",
+  "createdAt": "2026-12-10T07:31:33.831Z",
+  "updatedAt": "2026-12-10T07:31:33.831Z",
   "walls": [
     {
       "id": "cleanroom-wall-001",
@@ -1560,7 +1560,7 @@
       "y": 470,
       "rotation": 0,
       "width": 132,
-      "depth": 132.1,
+      "depth": 139.6,
       "height": 220,
       "color": "#c9d3dd",
       "accent": "#5f6b77"

@@ -1,7 +1,7 @@
 {
   "name": "桃瑶洁净室 部件库",
   "version": 1,
-  "generatedAt": "2026-12-08T13:16:32.797364+00:00",
+  "generatedAt": "2026-12-10T07:31:32.035971+00:00",
   "unit": "meters in Blender / millimetres in metadata",
   "generator": "Blender 5.2.2 LTS + scripts/cleanroom/build_assets.py",
   "referenceSource": "E:/洁净室图片",
@@ -230,7 +230,7 @@
       "file": "models/12_单人风淋室.glb",
       "thumbnail": "thumbnails/cleanroom-12-air-shower.png",
       "widthMm": 1320,
-      "depthMm": 1321,
+      "depthMm": 1396,
       "heightMm": 2200,
       "license": "Original procedural model",
       "sourceRefs": [

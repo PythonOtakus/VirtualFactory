@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { DragEvent as ReactDragEvent } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
@@ -16,13 +17,31 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 
 RectAreaLightUniformsLib.init();
-import type { VfCamera, VfItem, VfLight, VfOpening, VfProject, VfWall } from "@/lib/vf/types";
+import type {
+  VfAsset,
+  VfCamera,
+  VfItem,
+  VfLight,
+  VfOpening,
+  VfProject,
+  VfWall,
+} from "@/lib/vf/types";
 import {
   openingSegment,
   wallLength,
   wallSegments,
 } from "@/lib/vf/openings";
 import { mmToUnits } from "@/lib/vf/units";
+import {
+  clampItemPosition,
+  isCleanroomPanelItem,
+  isCleanroomWindowItem,
+  isPassBoxItem,
+  itemFootprintsOverlap,
+  itemsOverlap,
+} from "@/lib/vf/items";
+import { getPanelOpenings, type PanelOpening } from "@/lib/vf/panelOpenings";
+import { getDraggedAssetId, setDraggedAssetId } from "@/lib/vf/assetDrag";
 import {
   getMaterialDef,
   type VfMaterialDef,
@@ -34,8 +53,12 @@ import {
   createAssetInstance,
   createAssetPlaceholder,
 } from "@/components/vf/asset3d";
+import { createPanelWithOpenings } from "@/components/vf/panel3d";
 
 type CameraMode = "orbit" | "walk";
+
+const DRAG_SNAP_GRID = 20;
+const PASS_BOX_DROP_ELEVATION = 90;
 
 const RENDER_SIZES = {
   "1080p": { label: "1080p", width: 1920, height: 1080 },
@@ -171,6 +194,7 @@ function collisionSegments(walls: VfWall[], openings: VfOpening[]) {
 
 export function Design3D({
   project,
+  assets,
   selectedWallId,
   selectedItemIds,
   selectedOpeningId,
@@ -187,8 +211,10 @@ export function Design3D({
   onBeginItemEdit,
   onSaveCamera,
   onDeleteCamera,
+  onPlaceAsset,
 }: {
   project: VfProject;
+  assets: VfAsset[];
   selectedWallId: string | null;
   selectedItemIds: string[];
   selectedOpeningId: string | null;
@@ -207,6 +233,13 @@ export function Design3D({
   onBeginItemEdit: () => void;
   onSaveCamera: (camera: Omit<VfCamera, "id" | "name">) => void;
   onDeleteCamera: (id: string) => void;
+  onPlaceAsset: (
+    assetId: string,
+    x: number,
+    y: number,
+    rotation: number,
+    elevation?: number
+  ) => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -275,8 +308,13 @@ export function Design3D({
   const singleDragStartRef = useRef<{
     id: string;
     x: number;
+    y: number;
     z: number;
     rotation: number;
+  } | null>(null);
+  const wallMountedPlaneRef = useRef<{
+    panel: VfItem;
+    item: VfItem;
   } | null>(null);
   const orbitStateRef = useRef<{
     position: THREE.Vector3;
@@ -302,6 +340,21 @@ export function Design3D({
   const buildingCenterRef = useRef(new THREE.Vector3());
   const cutawayRef = useRef(true);
   const ceilingMeshesRef = useRef<THREE.Mesh[]>([]);
+  const dragGhostRef = useRef<{
+    assetId: string;
+    group: THREE.Group;
+    material: THREE.MeshStandardMaterial;
+    disposed: boolean;
+    ready: boolean;
+  } | null>(null);
+  const dragCandidateRef = useRef<{
+    assetId: string;
+    x: number;
+    y: number;
+    rotation: number;
+    elevation: number;
+    overlap: boolean;
+  } | null>(null);
 
   const [mode, setMode] = useState<CameraMode>("orbit");
   const [boxSelectRect, setBoxSelectRect] = useState<{
@@ -342,6 +395,250 @@ export function Design3D({
     "perspective"
   );
   const projectionRef = useRef<"perspective" | "ortho">("perspective");
+
+  const assetFromDrag = (event: ReactDragEvent<HTMLElement>): VfAsset | null => {
+    const direct = event.dataTransfer.getData("application/x-vf-asset");
+    const text = event.dataTransfer.getData("text/plain");
+    const assetId =
+      direct ||
+      (text.startsWith("vf-asset:") ? text.slice("vf-asset:".length) : "") ||
+      getDraggedAssetId();
+    return assetId ? assets.find((asset) => asset.id === assetId) ?? null : null;
+  };
+
+  const isAssetDrag = (event: ReactDragEvent<HTMLElement>): boolean => {
+    if (getDraggedAssetId()) return true;
+    return Array.from(event.dataTransfer.types).includes(
+      "application/x-vf-asset"
+    );
+  };
+
+  const clearDragGhost = () => {
+    const ghost = dragGhostRef.current;
+    if (!ghost) return;
+    ghost.disposed = true;
+    sceneRef.current?.remove(ghost.group);
+    ghost.group.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose();
+      }
+    });
+    ghost.material.dispose();
+    dragGhostRef.current = null;
+    dragCandidateRef.current = null;
+  };
+
+  const ensureDragGhost = (asset: VfAsset) => {
+    const current = dragGhostRef.current;
+    if (current?.assetId === asset.id) return current;
+    clearDragGhost();
+    const scene = sceneRef.current;
+    if (!scene) return null;
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x3b82f6,
+      emissive: 0x3b82f6,
+      emissiveIntensity: 0.18,
+      roughness: 0.55,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.33,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const group = new THREE.Group();
+    group.visible = false;
+    group.renderOrder = 999;
+    group.userData.editorHelper = true;
+    scene.add(group);
+    const ghost = {
+      assetId: asset.id,
+      group,
+      material,
+      disposed: false,
+      ready: false,
+    };
+    dragGhostRef.current = ghost;
+
+    const previewItem: VfItem = {
+      id: "__drag-preview__",
+      catalogId: "imported",
+      assetId: asset.id,
+      name: asset.name,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      width: mmToUnits(asset.widthMm),
+      depth: mmToUnits(asset.depthMm),
+      height: mmToUnits(asset.heightMm),
+      color: "#8d9199",
+      accent: "#5c636e",
+      elevation: 0,
+    };
+    void createAssetInstance(previewItem)
+      .then((instance) => {
+        if (ghost.disposed) {
+          instance.traverse((child) => {
+            if (child instanceof THREE.Mesh) {
+              child.geometry.dispose();
+              if (Array.isArray(child.material)) {
+                child.material.forEach((entry) => entry.dispose());
+              } else {
+                child.material.dispose();
+              }
+            }
+          });
+          return;
+        }
+        instance.position.set(0, 0, 0);
+        instance.rotation.set(0, 0, 0);
+        instance.traverse((child) => {
+          if (!(child instanceof THREE.Mesh)) return;
+          const original = child.material;
+          if (Array.isArray(original)) {
+            original.forEach((entry) => entry.dispose());
+          } else {
+            original.dispose();
+          }
+          child.material = material;
+          child.castShadow = false;
+          child.receiveShadow = false;
+          child.renderOrder = 999;
+          child.raycast = () => undefined;
+        });
+        group.add(instance);
+        ghost.ready = true;
+        group.visible = true;
+      })
+      .catch(() => {
+        // 素材加载失败时不显示方块，保持空幽灵；项目仍可正常拖放。
+      });
+    return ghost;
+  };
+
+  const groundPointFromDrag = (
+    event: ReactDragEvent<HTMLElement>
+  ): { x: number; z: number } | null => {
+    const renderer = rendererRef.current;
+    const camera = cameraRef.current;
+    if (!renderer || !camera) return null;
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const ndc = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(ndc, camera);
+    const point = new THREE.Vector3();
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.04);
+    if (!raycaster.ray.intersectPlane(floorPlane, point)) return null;
+    return { x: point.x, z: point.z };
+  };
+
+  const snapDragCandidate = (
+    asset: VfAsset,
+    point: { x: number; z: number }
+  ): NonNullable<typeof dragCandidateRef.current> => {
+    let x = Math.round(point.x / DRAG_SNAP_GRID) * DRAG_SNAP_GRID;
+    let y = Math.round(point.z / DRAG_SNAP_GRID) * DRAG_SNAP_GRID;
+    let rotation = 0;
+    const panel = isCleanroomPanelItem(asset);
+    const passBox = isPassBoxItem(asset);
+    const window = isCleanroomWindowItem(asset);
+    const elevation = passBox
+      ? PASS_BOX_DROP_ELEVATION
+      : window
+        ? 100
+        : 0;
+
+    // 彩钢板与观察窗/传递窗互吸到同一中心，便于直接形成嵌墙关系。
+    if (panel || passBox || window) {
+      let best: { item: VfItem; distance: number } | null = null;
+      for (const item of project.items) {
+        const paired =
+          (panel && (isPassBoxItem(item) || isCleanroomWindowItem(item))) ||
+          ((passBox || window) && isCleanroomPanelItem(item));
+        if (!paired) continue;
+        const distance = Math.hypot(item.x - x, item.y - y);
+        if (distance <= 80 && (!best || distance < best.distance)) {
+          best = { item, distance };
+        }
+      }
+      if (best) {
+        x = best.item.x;
+        y = best.item.y;
+        rotation = best.item.rotation;
+      }
+    }
+
+    const candidate: VfItem = {
+      id: "__drag-preview__",
+      catalogId: "imported",
+      assetId: asset.id,
+      name: asset.name,
+      x,
+      y,
+      rotation,
+      width: mmToUnits(asset.widthMm),
+      depth: mmToUnits(asset.depthMm),
+      height: mmToUnits(asset.heightMm),
+      color: "#8d9199",
+      accent: "#5c636e",
+      elevation,
+    };
+    const clamped = clampItemPosition(candidate, project.walls);
+    const finalCandidate: VfItem = { ...candidate, ...clamped };
+    const overlap = project.items.some((item) =>
+      itemsOverlap(finalCandidate, item)
+    );
+    return {
+      assetId: asset.id,
+      x: finalCandidate.x,
+      y: finalCandidate.y,
+      rotation: finalCandidate.rotation,
+      elevation: finalCandidate.elevation ?? 0,
+      overlap,
+    };
+  };
+
+  const updateDragPreview = (event: ReactDragEvent<HTMLElement>) => {
+    if (!isAssetDrag(event)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    const asset = assetFromDrag(event);
+    if (!asset) return;
+    const point = groundPointFromDrag(event);
+    if (!point) return;
+    const ghost = ensureDragGhost(asset);
+    if (!ghost) return;
+    const candidate = snapDragCandidate(asset, point);
+    const color = candidate.overlap ? 0xef4444 : 0x3b82f6;
+    ghost.material.color.setHex(color);
+    ghost.material.emissive.setHex(color);
+    ghost.group.position.set(
+      candidate.x,
+      0.04 + candidate.elevation,
+      candidate.y
+    );
+    ghost.group.rotation.y = candidate.rotation;
+    ghost.group.visible = true;
+    dragCandidateRef.current = candidate;
+  };
+
+  const finishDrag = () => {
+    clearDragGhost();
+    setDraggedAssetId(null);
+  };
+
+  useEffect(() => {
+    const onDragEnd = () => finishDrag();
+    window.addEventListener("dragend", onDragEnd);
+    return () => {
+      window.removeEventListener("dragend", onDragEnd);
+      clearDragGhost();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -503,6 +800,25 @@ export function Design3D({
         transformHistory = true;
         onBeginItemEditRef.current();
       }
+      const wallPlane = wallMountedPlaneRef.current;
+      if (
+        wallPlane &&
+        object.userData.itemId === wallPlane.item.id &&
+        transform.mode === "translate"
+      ) {
+        const panel = wallPlane.panel;
+        const panelElevation = panel.elevation ?? 0;
+        const cos = Math.cos(panel.rotation);
+        const sin = Math.sin(panel.rotation);
+        const dx = object.position.x - panel.x;
+        const dz = object.position.z - panel.y;
+        const localX = cos * dx - sin * dz;
+        const localY = object.position.y - 0.04 - panelElevation;
+        object.position.x = panel.x + cos * localX;
+        object.position.z = panel.y - sin * localX;
+        object.position.y = 0.04 + panelElevation + Math.max(0, localY);
+        // 只允许在板面 X/Y 平面滑动，深度始终落在板面上。
+      }
       const start = multiDragStartRef.current;
       if (object === multiPivot && start) {
         if (transform.mode === "rotate") {
@@ -569,6 +885,7 @@ export function Design3D({
             singleDragStartRef.current = {
               id: singleObject.userData.itemId,
               x: singleObject.position.x,
+              y: singleObject.position.y,
               z: singleObject.position.z,
               rotation: singleObject.rotation.y,
             };
@@ -647,14 +964,28 @@ export function Design3D({
             rotation,
           });
         } else {
+          const wallPlane = wallMountedPlaneRef.current;
+          const isWallMounted =
+            wallPlane &&
+            object.userData.itemId === wallPlane.item.id &&
+            transform.mode === "translate";
           const snap = 10;
           accepted = onUpdateItemRef.current(object.userData.itemId, {
             x: Math.round(object.position.x / snap) * snap,
             y: Math.round(object.position.z / snap) * snap,
+            ...(isWallMounted
+              ? {
+                  elevation:
+                    Math.round(
+                      (Math.max(0, object.position.y - 0.04) / snap)
+                    ) * snap,
+                }
+              : {}),
           });
         }
         if (!accepted && singleDragStartRef.current) {
           object.position.x = singleDragStartRef.current.x;
+          object.position.y = singleDragStartRef.current.y;
           object.position.z = singleDragStartRef.current.z;
           object.rotation.y = singleDragStartRef.current.rotation;
         }
@@ -1194,23 +1525,32 @@ export function Design3D({
         ring.visible = visible;
       }
     };
-    const configure = () => {
+    const configure = (wallMounted = false) => {
       if (!transform) return;
       transform.setMode(gizmoMode);
-      transform.setSpace("world");
-      transform.showX = gizmoMode === "translate";
-      transform.showY = gizmoMode === "rotate";
-      transform.showZ = gizmoMode === "translate";
+      transform.setSpace(wallMounted ? "local" : "world");
+      transform.setSize(wallMounted ? 1.15 : 0.8);
+      if (gizmoMode === "translate") {
+        transform.showX = true;
+        transform.showY = wallMounted;
+        transform.showZ = !wallMounted;
+      } else {
+        transform.showX = false;
+        transform.showY = true;
+        transform.showZ = false;
+      }
     };
     if (!transform) return;
     const pivot = multiPivotRef.current;
     if (modeRef.current !== "orbit" || selectedItemIds.length === 0) {
+      wallMountedPlaneRef.current = null;
       transform.detach();
       if (pivot) pivot.visible = false;
       setRingVisible(true);
       return;
     }
     if (selectedItemIds.length > 1) {
+      wallMountedPlaneRef.current = null;
       if (!pivot) return;
       const groups = selectedItemIds
         .map((id) => itemGroupsRef.current.get(id))
@@ -1236,20 +1576,45 @@ export function Design3D({
       );
       pivot.rotation.y = 0;
       pivot.visible = true;
-      configure();
+      configure(false);
       if (transform.object !== pivot) transform.attach(pivot);
       setRingVisible(false);
       return;
     }
     const group = itemGroupsRef.current.get(selectedItemIds[0]);
     if (!group) {
+      wallMountedPlaneRef.current = null;
       transform.detach();
       if (pivot) pivot.visible = false;
       setRingVisible(true);
       return;
     }
+    const selectedItem = project.items.find(
+      (item) => item.id === selectedItemIds[0]
+    );
+    let wallPanel: VfItem | undefined;
+    if (
+      selectedItem &&
+      (isCleanroomWindowItem(selectedItem) || isPassBoxItem(selectedItem))
+    ) {
+      wallPanel = project.items
+        .filter(
+          (item) =>
+            isCleanroomPanelItem(item) &&
+            itemFootprintsOverlap(item, selectedItem, 0)
+        )
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - selectedItem.x, a.y - selectedItem.y) -
+            Math.hypot(b.x - selectedItem.x, b.y - selectedItem.y)
+        )[0];
+    }
+    wallMountedPlaneRef.current =
+      selectedItem && wallPanel
+        ? { panel: wallPanel, item: selectedItem }
+        : null;
     if (pivot) pivot.visible = false;
-    configure();
+    configure(Boolean(wallPanel));
     if (transform.object !== group) transform.attach(group);
     setRingVisible(false);
   };
@@ -1281,7 +1646,7 @@ export function Design3D({
   useEffect(() => {
     syncGizmo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, selectedItemIds, gizmoMode]);
+  }, [mode, selectedItemIds, gizmoMode, project.items]);
 
   useEffect(() => {
     cutawayRef.current = cutaway;
@@ -1978,10 +2343,26 @@ export function Design3D({
     }
 
     // Furniture.
+    const panelOpeningsById = new Map<string, PanelOpening[]>();
+    for (const item of project.items) {
+      if (!isCleanroomPanelItem(item)) continue;
+      const openings = getPanelOpenings(item, project.items);
+      if (openings.length > 0) panelOpeningsById.set(item.id, openings);
+    }
     for (const item of project.items) {
       let itemGroup: THREE.Group;
       if (isDuctReducerItem(item)) {
         itemGroup = createFurnitureGroup(item);
+        group.add(itemGroup);
+        itemGroups.set(item.id, itemGroup);
+      } else if (
+        isCleanroomPanelItem(item) &&
+        panelOpeningsById.has(item.id)
+      ) {
+        itemGroup = createPanelWithOpenings(
+          item,
+          panelOpeningsById.get(item.id) ?? []
+        );
         group.add(itemGroup);
         itemGroups.set(item.id, itemGroup);
       } else if (item.assetId) {
@@ -3221,9 +3602,63 @@ export function Design3D({
   const renderDoneCount = renderTasks.filter(
     (task) => task.status === "done"
   ).length;
+  const selectedWallItem =
+    selectedItemIds.length === 1
+      ? project.items.find((item) => item.id === selectedItemIds[0])
+      : undefined;
+  const selectedOnPanel = Boolean(
+    selectedWallItem &&
+      (isCleanroomWindowItem(selectedWallItem) ||
+        isPassBoxItem(selectedWallItem)) &&
+      project.items.some(
+        (item) =>
+          isCleanroomPanelItem(item) &&
+          itemFootprintsOverlap(item, selectedWallItem, 0)
+      )
+  );
 
   return (
-    <div className="relative h-full w-full">
+    <div
+      className="relative h-full w-full"
+      onDragEnter={(event) => {
+        if (!isAssetDrag(event)) return;
+        updateDragPreview(event);
+      }}
+      onDragOver={(event) => {
+        if (!isAssetDrag(event)) return;
+        updateDragPreview(event);
+      }}
+      onDragLeave={(event) => {
+        if (!isAssetDrag(event)) return;
+        if (
+          event.relatedTarget instanceof Node &&
+          event.currentTarget.contains(event.relatedTarget)
+        ) {
+          return;
+        }
+        clearDragGhost();
+      }}
+      onDrop={(event) => {
+        if (!isAssetDrag(event)) return;
+        event.preventDefault();
+        const asset = assetFromDrag(event);
+        let candidate = dragCandidateRef.current;
+        if (!candidate && asset) {
+          const point = groundPointFromDrag(event);
+          if (point) candidate = snapDragCandidate(asset, point);
+        }
+        if (candidate) {
+          onPlaceAsset(
+            candidate.assetId,
+            candidate.x,
+            candidate.y,
+            candidate.rotation,
+            candidate.elevation || undefined
+          );
+        }
+        finishDrag();
+      }}
+    >
       <div ref={mountRef} className="h-full w-full" />
 
       {boxSelectRect && (
@@ -3754,9 +4189,11 @@ export function Design3D({
       <div className="pointer-events-none absolute left-3 top-3 rounded bg-black/25 px-2 py-1 text-[11px] text-slate-500">
         {mode === "walk"
           ? "漫游模式 · 拖拽视角 · WASD 移动 · Shift 加速 · Esc 退出"
-          : selectedItemIds.length > 0
-            ? "3D 视图 · 拖动控制柄移动/旋转 · Shift+拖拽框选 · 点击空白取消"
-            : "3D 视图 · 左键选择 · 中键平移 · 右键旋转 · 滚轮缩放 · Shift+拖拽框选"}
+          : selectedOnPanel
+            ? "3D 视图 · 观察窗/传递窗沿彩钢板平面拖动 · 控制柄锁定板面"
+            : selectedItemIds.length > 0
+              ? "3D 视图 · 拖动控制柄移动/旋转 · Shift+拖拽框选 · 点击空白取消"
+              : "3D 视图 · 左键选择 · 中键平移 · 右键旋转 · 滚轮缩放 · 拖入素材显示半透明原始模型并自动吸附"}
       </div>
       {shadowDemoted > 0 && (
         <div

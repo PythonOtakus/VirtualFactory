@@ -108,6 +108,7 @@ import {
   isDuctReducerItem,
 } from "@/lib/vf/ducts";
 import { ensureCleanroomBuiltInAssets } from "@/lib/vf/cleanroomAssets";
+import { setDraggedAssetId } from "@/lib/vf/assetDrag";
 import { parseIes } from "@/lib/vf/ies";
 import {
   loadFavoriteAssetIds,
@@ -870,7 +871,7 @@ export function DesignShell() {
     setToast("已删除灯光");
   };
 
-  const placeAssetAt = (assetId: string, x: number, y: number) => {
+  const placeAssetAt = (assetId: string, x: number, y: number, rotation = 0, elevation?: number) => {
     if (!project) return;
     const asset = assets.find((entry) => entry.id === assetId);
     if (!asset) {
@@ -885,12 +886,13 @@ export function DesignShell() {
       name: asset.name,
       x,
       y,
-      rotation: 0,
+      rotation,
       width: mmToUnits(asset.widthMm),
       depth: mmToUnits(asset.depthMm),
       height: mmToUnits(asset.heightMm),
       color: "#8d9199",
       accent: "#5c636e",
+      elevation,
     };
     const position = clampItemPosition(base, project.walls);
     const item: VfItem = { ...base, ...position };
@@ -2449,6 +2451,7 @@ export function DesignShell() {
             <>
               <Design3D
                 project={project}
+                assets={assets}
                 selectedWallId={selectedWallId}
                 selectedItemIds={selectedItemIds}
                 selectedOpeningId={selectedOpeningId}
@@ -2465,6 +2468,7 @@ export function DesignShell() {
                 onBeginItemEdit={beginItemEdit}
                 onSaveCamera={saveCamera}
                 onDeleteCamera={deleteCamera}
+                onPlaceAsset={placeAssetAt}
               />
               {project.walls.length === 0 && project.items.length === 0 && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -3212,6 +3216,7 @@ function FurniturePanel({
     event: ReactDragEvent<HTMLElement>,
     assetId: string
   ) => {
+    setDraggedAssetId(assetId);
     event.dataTransfer.effectAllowed = "copy";
     event.dataTransfer.setData("application/x-vf-asset", assetId);
     event.dataTransfer.setData("text/plain", `vf-asset:${assetId}`);
@@ -3303,7 +3308,8 @@ function FurniturePanel({
                 className="flex h-6 items-center gap-1 rounded border border-amber-300/20 bg-amber-400/5 px-1.5 text-[9px] text-amber-200/80 hover:border-amber-300/40"
                 onClick={() => onPickAsset(asset.id)}
                 onDragStart={(event) => startAssetDrag(event, asset.id)}
-                title="拖到画布放置"
+                onDragEnd={() => setDraggedAssetId(null)}
+                title="拖到 2D/3D 画布放置"
               >
                 <Star className="h-2.5 w-2.5 fill-current" />
                 <span className="max-w-[96px] truncate">{asset.name}</span>
@@ -3344,7 +3350,8 @@ function FurniturePanel({
                   )}
                   onClick={() => onPickAsset(asset.id)}
                   onDragStart={(event) => startAssetDrag(event, asset.id)}
-                  title="点击选中，或拖到画布放置"
+                  onDragEnd={() => setDraggedAssetId(null)}
+                  title="点击选中，或拖到 2D/3D 画布放置"
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
@@ -3414,7 +3421,7 @@ function FurniturePanel({
         )}
 
         <div className="mt-3 rounded border border-white/10 bg-[#111a24] p-2 text-[10px] leading-5 text-slate-500">
-          只显示带缩略图的本地 GLB 素材。点击选中后在画布放置，或直接拖入画布。导入后自动生成缩略图并按包围盒估算尺寸，放置后可在属性面板调整。
+          只显示带缩略图的本地 GLB 素材。点击选中后在画布放置，或直接拖入 2D/3D 画布。导入后自动生成缩略图并按包围盒估算尺寸，放置后可在属性面板调整。
         </div>
       </div>
     </aside>
@@ -3857,7 +3864,7 @@ function DesignRightPanel({
             <span className="flex flex-col">
               <span>家具碰撞</span>
               <span className="text-[9px] text-slate-600">
-                移动/旋转时阻止新增重叠
+                移动/旋转时阻止新增重叠；结构梁、彩钢板与观察窗/传递窗嵌墙组合除外
               </span>
             </span>
             <input
@@ -7125,7 +7132,7 @@ function DesignSettingsDialog({
           </div>
           <SettingRow
             label="家具碰撞"
-            hint="移动或旋转时阻止新增重叠；结构梁不参与碰撞"
+            hint="移动或旋转时阻止新增重叠；结构梁、彩钢板与观察窗/传递窗嵌墙组合不参与碰撞"
             checked={project.meta.collisionEnabled}
             onChange={(value) => onUpdateMeta({ collisionEnabled: value })}
           />

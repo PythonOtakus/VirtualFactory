@@ -195,6 +195,15 @@ def gray_paint():
     )
 
 
+def satin_silver():
+    return material(
+        "银色五金",
+        "#d7dce0",
+        metallic=0.35,
+        roughness=0.3,
+    )
+
+
 def dark_metal():
     return material(
         "深灰金属",
@@ -451,6 +460,31 @@ def add_torus(name, major, minor, loc=(0, 0, 0), mat=None, group="01_主体", ro
     obj.name = CURRENT_PREFIX + name
     assign_material(obj, mat)
     move_to_collection(obj, COLLECTIONS[group])
+    if CURRENT_ROOT is not None:
+        obj.parent = CURRENT_ROOT
+    return obj
+
+
+def add_sphere(
+    name,
+    radius,
+    loc=(0, 0, 0),
+    mat=None,
+    group="01_主体",
+    segments=32,
+    ring_count=16,
+):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=segments,
+        ring_count=ring_count,
+        radius=radius,
+        location=loc,
+    )
+    obj = bpy.context.object
+    obj.name = CURRENT_PREFIX + name
+    assign_material(obj, mat)
+    move_to_collection(obj, COLLECTIONS[group])
+    bpy.ops.object.shade_smooth()
     if CURRENT_ROOT is not None:
         obj.parent = CURRENT_ROOT
     return obj
@@ -715,6 +749,120 @@ def add_handle(name, x, y, z, length=0.18, axis="Z"):
         add_cylinder(name, 0.008, length, (x, y, z), stainless(), group="02_连接件", axis="X", vertices=16, bevel=0.0004)
 
 
+def add_pull_handle(name, x, door_y, z, outward, length=0.42):
+    """竖向长条拉手：握杆 + 两个支脚 + 门面安装底板。"""
+    grip_y = door_y + outward * 0.075
+    add_box(
+        f"{name}_握杆",
+        (0.04, 0.05, length),
+        (x, grip_y, z),
+        satin_silver(),
+        group="02_连接件",
+        bevel=0.008,
+    )
+    for label, dz in (("上", length * 0.32), ("下", -length * 0.32)):
+        add_box(
+            f"{name}_底板{label}",
+            (0.055, 0.008, 0.075),
+            (x, door_y + outward * 0.004, z + dz),
+            satin_silver(),
+            group="02_连接件",
+            bevel=0.0015,
+        )
+        add_cylinder(
+            f"{name}_支脚{label}",
+            0.012,
+            0.06,
+            (x, door_y + outward * 0.037, z + dz),
+            satin_silver(),
+            group="02_连接件",
+            axis="Y",
+            vertices=16,
+            bevel=0.001,
+        )
+        add_cylinder(
+            f"{name}_螺栓{label}",
+            0.006,
+            0.008,
+            (x, door_y + outward * 0.010, z + dz),
+            dark_metal(),
+            group="02_连接件",
+            axis="Y",
+            vertices=12,
+            bevel=0,
+        )
+
+
+def add_door_closer(name, door_y, z, outward):
+    """门头表面闭门器：机身 + 端盖 + 转轴 + 摇臂 + 安装鞋板。"""
+    face_y = door_y + outward * 0.045
+    add_box(
+        f"{name}_机身",
+        (0.26, 0.06, 0.075),
+        (-0.10, face_y, z),
+        satin_silver(),
+        group="02_连接件",
+        bevel=0.008,
+    )
+    for label, x in (("左", -0.235), ("右", 0.035)):
+        add_box(
+            f"{name}_端盖{label}",
+            (0.03, 0.062, 0.077),
+            (x, face_y, z),
+            dark_metal(),
+            group="02_连接件",
+            bevel=0.004,
+        )
+    add_box(
+        f"{name}_铭牌",
+        (0.08, 0.002, 0.03),
+        (-0.10, face_y + outward * 0.032, z),
+        aluminum(),
+        group="02_连接件",
+        bevel=0.001,
+    )
+    add_cylinder(
+        f"{name}_转轴",
+        0.012,
+        0.08,
+        (0.04, face_y + outward * 0.012, z),
+        satin_silver(),
+        group="02_连接件",
+        axis="Y",
+        vertices=16,
+        bevel=0.001,
+    )
+    add_box(
+        f"{name}_摇臂",
+        (0.22, 0.018, 0.022),
+        (0.14, face_y + outward * 0.036, z + 0.04),
+        satin_silver(),
+        group="02_连接件",
+        rot=(0, math.radians(-8), 0),
+        bevel=0.002,
+    )
+    add_box(
+        f"{name}_鞋板",
+        (0.055, 0.02, 0.045),
+        (0.25, face_y + outward * 0.036, z + 0.055),
+        satin_silver(),
+        group="02_连接件",
+        bevel=0.002,
+    )
+    for label, x in (("A", -0.18), ("B", -0.02)):
+        add_cylinder(
+            f"{name}_螺栓{label}",
+            0.007,
+            0.01,
+            (x, face_y + outward * 0.033, z),
+            dark_metal(),
+            group="02_连接件",
+            axis="Y",
+            vertices=12,
+            bevel=0,
+        )
+
+
 # ---------------------------------------------------------------------------
 # Variant lifecycle
 # ---------------------------------------------------------------------------
@@ -871,6 +1019,8 @@ def render_variant(prefix, center, max_dim, path):
         direction = Vector((-1.6, -1.8, 1.25)).normalized()
     elif CURRENT_CATEGORY.startswith("09"):
         direction = Vector((1.3, 2.2, 1.1)).normalized()
+    elif CURRENT_CATEGORY.startswith("12"):
+        direction = Vector((0.9, -2.4, 1.0)).normalized()
     camera_distance = max_dim * 2.4
     CAMERA.location = center + direction * camera_distance
     CAMERA.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
@@ -1648,25 +1798,140 @@ def build_12_air_shower():
     t = 0.05
     z0 = 0.05
     # Side walls and top/bottom; front/back are glass doors.
-    for x in (-width / 2 + t / 2, width / 2 - t / 2):
-        add_box(f"箱体_侧墙{x}", (t, depth, height), (x, 0, z0 + height / 2), white_paint(), bevel=0.001)
+    side_walls = {}
+    for side, x in (("左", -width / 2 + t / 2), ("右", width / 2 - t / 2)):
+        side_walls[side] = add_box(
+            f"箱体_侧墙{side}",
+            (t, depth, height),
+            (x, 0, z0 + height / 2),
+            white_paint(),
+            bevel=0.001,
+        )
     add_box("箱体_顶", (width, depth, t), (0, 0, z0 + height - t / 2), white_paint(), bevel=0.001)
     add_box("箱体_底", (width, depth, t), (0, 0, z0 + t / 2), white_paint(), bevel=0.001)
     for side, y in (("前", -depth / 2 + 0.002), ("后", depth / 2 - 0.002)):
         add_frame(f"{side}门框", width - 0.08, height - 0.08, 0.04, 0.04, (0, y, z0 + height / 2), stainless(), bolts=6, rot_z=math.pi / 2)
         add_glass(f"{side}门玻璃", (width - 0.2, 0.01, height - 0.34), (0, y - 0.025 * (-1 if side == "前" else 1), z0 + height / 2))
-        add_handle(f"{side}门拉手", 0.38 if side == "前" else -0.38, y - 0.08, z0 + height / 2, 0.2)
+        outward = -1 if side == "前" else 1
+        handle_x = 0.53 if side == "前" else -0.53
+        add_pull_handle(
+            f"{side}门拉手",
+            handle_x,
+            y,
+            z0 + height / 2,
+            outward,
+            0.42,
+        )
+        add_door_closer(f"{side}门闭门器", y, z0 + height - 0.13, outward)
         add_box(f"{side}门铰链A", (0.035, 0.03, 0.1), (-width / 2 + 0.09, y - 0.04, z0 + height / 2 + 0.55), stainless(), bevel=0.0005)
         add_box(f"{side}门铰链B", (0.035, 0.03, 0.1), (-width / 2 + 0.09, y - 0.04, z0 + height / 2 - 0.55), stainless(), bevel=0.0005)
     # Nozzle arrays on both inner side walls, facing the passage.
-    for side, x in (("左", -width / 2 + t + 0.02), ("右", width / 2 - t - 0.02)):
-        for row in range(4):
+    # Reference photo: round adjustable nozzles, 5 rows x 2 columns per side,
+    # recessed into the wall with a flush stainless bezel and matte-black cavity.
+    for side, wall_x in (("左", -width / 2 + t / 2), ("右", width / 2 - t / 2)):
+        into = 1 if side == "左" else -1
+        inner_x = wall_x + into * (t / 2)
+        cutters = []
+        for row in range(5):
             for col in range(2):
-                y = -0.34 + col * 0.68
-                z = z0 + 0.65 + row * 0.28
-                axis = "X" if side == "左" else "X"
-                add_cylinder(f"{side}喷嘴_{row}_{col}", 0.05, 0.10, (x, y, z), stainless(), axis=axis, vertices=24, bevel=0.001)
-                add_cylinder(f"{side}喷嘴口_{row}_{col}", 0.022, 0.105, (x + (0.05 if side == "左" else -0.05), y, z), screen(), axis=axis, vertices=20, bevel=0.0005)
+                y = -0.28 + col * 0.56
+                z = z0 + 0.60 + row * 0.26
+                # Black gasket ring covers the cut edge; thin stainless ring
+                # sits flush inside the round opening.
+                gasket = add_torus(
+                    f"{side}喷嘴_密封边_{row}_{col}",
+                    0.053,
+                    0.002,
+                    (inner_x + into * 0.0003, y, z),
+                    black_rubber(),
+                    group="02_连接件",
+                    rot=(0, math.pi / 2, 0),
+                )
+                ring = add_torus(
+                    f"{side}喷嘴_外圈_{row}_{col}",
+                    0.049,
+                    0.0025,
+                    (inner_x + into * 0.0002, y, z),
+                    stainless(),
+                    group="02_连接件",
+                    rot=(0, math.pi / 2, 0),
+                )
+                socket = add_torus(
+                    f"{side}喷嘴_凹座内圈_{row}_{col}",
+                    0.046,
+                    0.0028,
+                    (inner_x - into * 0.017, y, z),
+                    dark_metal(),
+                    group="02_连接件",
+                    rot=(0, math.pi / 2, 0),
+                )
+                # Dark back plate makes the shallow socket read as a recess.
+                add_cylinder(
+                    f"{side}喷嘴_凹座底板_{row}_{col}",
+                    0.0495,
+                    0.003,
+                    (inner_x - into * 0.0245, y, z),
+                    black_rubber(),
+                    group="03_材质细节",
+                    axis="X",
+                    vertices=32,
+                    bevel=0,
+                )
+                # Spherical adjustable nozzle: center sits inside the blind
+                # cavity, front ball protrudes about 24 mm into the chamber.
+                ball_center = inner_x - into * 0.003
+                ball = add_sphere(
+                    f"{side}喷嘴_球头_{row}_{col}",
+                    0.027,
+                    (ball_center, y, z),
+                    stainless(),
+                    group="03_材质细节",
+                    segments=32,
+                    ring_count=20,
+                )
+                # Small black outlet on the front face of the ball.
+                outlet_x = ball_center + into * 0.0265
+                add_cylinder(
+                    f"{side}喷嘴_出风孔_{row}_{col}",
+                    0.0105,
+                    0.004,
+                    (outlet_x - into * 0.001, y, z),
+                    black_rubber(),
+                    group="03_材质细节",
+                    axis="X",
+                    vertices=24,
+                    bevel=0,
+                )
+                # Blind cutter: 2 mm into the chamber, 30 mm into the 50 mm wall.
+                cutter = add_cylinder(
+                    f"{side}喷嘴_开孔刀_{row}_{col}",
+                    0.050,
+                    0.032,
+                    (inner_x - into * 0.014, y, z),
+                    None,
+                    group="01_主体",
+                    axis="X",
+                    vertices=32,
+                    bevel=0,
+                )
+                cutters.append(cutter)
+        # Apply the wall bevel first, then cut the through-holes. The cutter
+        # objects are temporary and are deleted after the boolean operation.
+        wall = side_walls[side]
+        bpy.ops.object.select_all(action="DESELECT")
+        wall.select_set(True)
+        bpy.context.view_layer.objects.active = wall
+        for modifier in list(wall.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        for cutter in cutters:
+            boolean = wall.modifiers.new("风口开孔", "BOOLEAN")
+            boolean.operation = "DIFFERENCE"
+            boolean.solver = "EXACT"
+            boolean.object = cutter
+            bpy.context.view_layer.objects.active = wall
+            bpy.ops.object.modifier_apply(modifier=boolean.name)
+        for cutter in cutters:
+            bpy.data.objects.remove(cutter, do_unlink=True)
     # Top plenum/filter, bottom return grille.
     add_box("顶部静压箱", (width - 0.12, depth - 0.12, 0.16), (0, 0, z0 + height - 0.12), gray_paint(), bevel=0.001)
     add_box("顶部过滤器", (width - 0.24, depth - 0.24, 0.06), (0, 0, z0 + height - 0.23), dark_metal(), bevel=0.0005)

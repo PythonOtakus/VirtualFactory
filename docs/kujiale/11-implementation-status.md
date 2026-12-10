@@ -35,6 +35,7 @@
 | 3D 墙/地/门窗/家具/灯光 | ✅ | `Design3D.tsx` |
 | 7 组 CC0 PBR 贴图材质 | ✅ | `public/textures/**` + `materials.ts` |
 | 3D 移动/旋转 gizmo、2D/3D 选中联动 | ✅ | `Design3D.tsx` |
+| 3D 拖入素材：半透明原始模型幽灵、200mm 网格吸附、彩钢板/观察窗/传递窗互吸、重叠红色提示、允许重叠例外 | ✅ | `Design3D.tsx` + `items.ts` + `assetDrag.ts` |
 | 近墙半透明剖切/手动剖切/第一人称漫游 | ✅ | `Design3D.tsx` |
 | 截图/1080p/全景 PNG | ✅ | `Design3D.tsx` |
 | 两点透视/正交相机/相机保存切换删除 | ✅ | `types.ts` + `storage.ts` + `Design3D.tsx` |
@@ -66,6 +67,8 @@
 | 批量对齐/中心等距/间隙等距 | ✅ | `DesignShell.tsx` |
 | 成组/解组/四向阵列/矩形阵列 | ✅ | `types.ts` + `items.ts` + `DesignShell.tsx` |
 | 碰撞开关/重叠提示/边界收边 | ✅ | `items.ts` + `DesignShell.tsx` + `Design3D.tsx` |
+| 彩钢板 ↔ 传递窗/观察窗设计期嵌墙重叠豁免 + 3D 自动开洞 | ✅ | `items.ts` + `panelOpenings.ts` + `panel3d.ts` |
+| 观察窗/传递窗 3D 拖动锁定彩钢板 X/Y 平面，深度轴隐藏 | ✅ | `Design3D.tsx` |
 | 本地 GLB 导入/缩略图/搜索/使用中保护 | ✅ | `glb.ts` + `storage.ts` + `DesignShell.tsx` |
 | GLB 多文件导入 / 素材收藏 | ✅ | `DesignShell.tsx` + localStorage |
 | 布置栏素材拖入 2D 画布（吸附/碰撞/撤销/自动保存） | ✅ | `DesignCanvas.tsx` + `DesignShell.tsx` |
@@ -133,7 +136,9 @@
 | 参数化矩形风管变径（入口/出口宽高、长度、水平/垂直偏心、离地高度） | ✅ | `ducts.ts` + `furniture3d.ts` + `DesignShell.tsx` |
 | PBR 材质与 UV：拉丝金属/白漆橘皮/织物法线/玻璃，贴图内嵌 GLB | ✅ | `build_assets.py` + `prepare_material_textures.mjs` |
 | 浅灰 PVC 洁净地板：程序化 color/normal/roughness + 旧样板自动迁移 | ✅ | `materials.ts` + `public/textures/pvc-floor` + `cleanroomAssets.ts` |
-| 内置 07 资产本地迁移：覆盖 24 张透明缩略图、07 GLB 并同步项目实例尺寸 | ✅ | `cleanroomAssets.ts` |
+| 内置洁净室资产本地迁移：覆盖 24 张透明缩略图、07/12 GLB 并同步项目实例尺寸；同时升级旧导入风淋室副本 | ✅ | `cleanroomAssets.ts` |
+| 12 风淋室正圆凹座 + 凸起不锈钢球头（每侧 5×2，球头端面出风孔） | ✅ | `build_assets.py` |
+| 风淋室门五金：竖向长条拉手、双支座、门头表面闭门器（摇臂 + 鞋板） | ✅ | `build_assets.py` |
 | 6 台 FFU、6 组低位回风格栅、2 扇观察窗、5 樘电动平移门、1 樘快速卷帘门 | ✅ | 样板项目 |
 | 风淋室、货淋室、嵌入式传递窗、AHU、室外冷凝、配电柜、彩钢夹板、铝型材 | ✅ | 样板项目 |
 | 6 盏洁净室 LED + 4 盏辅助照明、6 个样板相机 | ✅ | 样板项目 |
